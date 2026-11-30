@@ -133,6 +133,29 @@ describe('ProductoModel · contrato con el backend', () => {
     expect(error).toMatchObject({ campo: 'clave', message: 'La clave ya existe' })
   })
 
+  it('al editar no atribuye un conflicto general a la clave / SKU', async () => {
+    const { producto } = servicios()
+    const mensaje = 'La operación entra en conflicto con los datos existentes'
+    vi.mocked(producto.editarProducto).mockRejectedValue(Object.assign(new Error(mensaje), { statusHTTP: 409 }))
+    const model = new ProductoModel(producto)
+    const { datos: formulario, estadoOriginal } = model.aProductoEdicion(edicionDTO())
+    formulario.fotosSinColor = []
+    const error = await model.guardarCambios('72', formulario, estadoOriginal).catch(e => e)
+    expect(error).toBeInstanceOf(ErrorGuardarProducto)
+    expect(error).toMatchObject({ campo: null, message: mensaje })
+    expect(producto.editarProducto).toHaveBeenCalledWith('72', expect.objectContaining({ clave: 'NE-940-LAD' }), [])
+    expect(producto.crearProducto).not.toHaveBeenCalled()
+  })
+
+  it('respeta el detalle explícito de clave aunque el mensaje del conflicto sea general', async () => {
+    const { producto } = servicios()
+    vi.mocked(producto.crearProducto).mockRejectedValue(Object.assign(new Error('Conflicto de datos'), {
+      statusHTTP: 409, detalles: { clave: 'La clave pertenece a otro producto' },
+    }))
+    const error = await new ProductoModel(producto).registrarProducto(datos()).catch(e => e)
+    expect(error).toMatchObject({ campo: 'clave', message: 'La clave pertenece a otro producto' })
+  })
+
   it('agrupa el producto guardado por color y aparta las fotos sin color', () => {
     const edicion = new ProductoModel(servicios().producto).aProductoEdicion(edicionDTO())
     expect(edicion).toMatchObject({ idProducto: '72', categoria: 'Gorras', estadoOriginal: 'STOCK_BAJO' })

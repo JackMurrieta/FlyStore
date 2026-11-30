@@ -260,11 +260,18 @@ export class ProductoModel {
     return [...precios].sort((a, b) => orden.indexOf(a.tipoPrecio) - orden.indexOf(b.tipoPrecio))
   }
 
-  /** 409 → clave repetida; 413 → fotos demasiado pesadas; 404 → el producto ya no existe. */
+  /** Un 409 puede ser un conflicto general; solo se señala la clave si el servidor la identifica. */
   private traducirError(error: unknown): unknown {
     const estado = estadoHttp(error)
     const mensaje = error instanceof Error ? error.message : ''
-    if (estado === 409) return new ErrorGuardarProducto(mensaje || 'La clave / SKU ya pertenece a otro producto. Usa una diferente.', 'clave')
+    if (estado === 409) {
+      const detalles = typeof error === 'object' && error !== null && 'detalles' in error ? error.detalles : null
+      const detalleClave = typeof detalles === 'object' && detalles !== null && 'clave' in detalles && typeof detalles.clave === 'string'
+        ? detalles.clave : null
+      const claveDuplicada = /\b(clave|sku)\b/i.test(mensaje) && /existe|duplicad|repetid|pertenece|en uso/i.test(mensaje)
+      return new ErrorGuardarProducto(detalleClave || mensaje || 'No se pudieron guardar los cambios por un conflicto con los datos existentes.',
+        detalleClave || claveDuplicada ? 'clave' : null)
+    }
     if (estado === 413) return new ErrorGuardarProducto('Las fotos superan el tamaño permitido (5 MB cada una). Quita o reduce alguna.', 'fotos')
     if (estado === 404) return new ErrorGuardarProducto('Este producto ya no existe. Pudo haberse eliminado mientras lo editabas.')
     return error
