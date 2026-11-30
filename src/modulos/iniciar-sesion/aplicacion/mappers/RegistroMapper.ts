@@ -13,7 +13,7 @@ export class RegistroMapper {
       nombre: ts.nombre,
       apellidos: ts.apellidos,
       telefono: ts.telefono,
-      tipo_usuario: ts.tipo_usuario || 'BASE',
+      tipo_cliente: ts.tipo_usuario || 'BASE',
     }
   }
 }

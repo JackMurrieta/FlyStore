@@ -70,20 +70,21 @@ export function Rutas() {
         <Route path="/catalogo" element={<Navigate to="/categoria/caps" replace />} />
         <Route path="/productos" element={<Navigate to="/categoria/caps" replace />} />
 
-        {/* CU-02 Gestionar venta (protegido): carrito → entrega → pago → confirmación → pedido registrado */}
+        {/* CU-02 Gestionar venta (solo clientes): carrito → entrega → pago → confirmación → pedido registrado.
+            El personal no compra en la tienda: el backend le niega /api/ventas (403), así que vuelve al inicio. */}
         <Route
           path="/carrito/*"
           element={
-            <RutaProtegida>
+            <RutaProtegida roles="CLIENTE">
               <GestionarVenta modelos={contenedor.modelosVenta} rutaBase="/carrito" rutaMisPedidos="/mis-pedidos" />
             </RutaProtegida>
           }
         />
-        {/* CU-02 · S6 Mis pedidos (protegido): estado de los pedidos y subir el comprobante después */}
+        {/* CU-02 · S6 Mis pedidos (solo clientes): estado de los pedidos y subir el comprobante después */}
         <Route
           path="/mis-pedidos"
           element={
-            <RutaProtegida>
+            <RutaProtegida roles="CLIENTE">
               <MisPedidos modelos={contenedor.modelosVenta} rutaCarrito="/carrito" rutaMisPedidos="/mis-pedidos" />
             </RutaProtegida>
           }

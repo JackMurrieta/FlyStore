@@ -7,7 +7,7 @@ import { useState } from 'react'
 import type { IAutenticacionService } from '../../dominio/puertos/IAutenticacionService'
 import type { SesionModel } from '../../aplicacion/SesionModel'
 import type { RegistroTs } from '../../dominio/RegistroTs'
-import type { ErrorApi } from '@infraestructura/http/ErrorApi'
+import { ErrorApi } from '@infraestructura/http/ErrorApi'
 import type { ErrorTs } from '@compartido/tipos/ErrorTs'
 
 interface EstadoRegistro {
@@ -35,12 +35,14 @@ export function useRegistro(autenticacionService: IAutenticacionService, sesionM
       setEstado({ cargando: false, error: null, exitoso: true })
       return true
     } catch (error) {
-      const errorApi = error as ErrorApi
+      // Un fallo que no viene del backend (por ejemplo, una respuesta con otra forma) también
+      // debe soltar el botón y avisar: antes dejaba el formulario cargando para siempre.
+      const errorApi = error instanceof ErrorApi ? error : null
       setEstado({
         cargando: false,
         error: {
-          mensaje: errorApi.message,
-          tipo: errorApi.tipo.toLowerCase() as 'validacion' | 'negocio' | 'red' | 'desconocido',
+          mensaje: errorApi?.message ?? 'No pudimos terminar de crear tu cuenta. Intenta iniciar sesión o vuelve a intentarlo.',
+          tipo: (errorApi?.tipo ?? 'DESCONOCIDO').toLowerCase() as 'validacion' | 'negocio' | 'red' | 'desconocido',
         },
         exitoso: false,
       })

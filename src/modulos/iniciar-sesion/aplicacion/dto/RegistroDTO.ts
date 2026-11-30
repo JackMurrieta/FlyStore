@@ -13,5 +13,6 @@ export interface RegistroDTO {
   readonly nombre: string
   readonly apellidos: string
   readonly telefono: string
-  readonly tipo_usuario: TipoCliente
+  /** El backend (RegisterRequest) lee «tipo_cliente»; con otro nombre lo ignora y registra BASE. */
+  readonly tipo_cliente: TipoCliente
 }

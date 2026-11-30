@@ -37,11 +37,14 @@ function enlacesDeCuenta(rol: RolTs | undefined): EnlaceCuenta[] {
   const enlaces: EnlaceCuenta[] = [{ etiqueta: 'Mi perfil', ruta: RUTAS_CUENTA.perfil, icono: 'user' }]
   if (rol === 'CLIENTE') enlaces.push({ etiqueta: 'Mis pedidos', ruta: RUTAS_CUENTA.misPedidos, icono: 'package' })
   // El personal entra a un solo lugar con todo lo que administra (pedidos, catálogo, etc.).
-  if (rol === 'ADMIN' || rol === 'EMPLEADO') {
+  if (esPersonal(rol)) {
     enlaces.unshift({ etiqueta: 'Administrar tienda', ruta: RUTAS_CUENTA.administrarTienda, icono: 'store' })
   }
   return enlaces
 }
+
+/** Admin y empleado administran la tienda; no tienen carrito ni «Mis pedidos». */
+const esPersonal = (rol: RolTs | undefined) => rol === 'ADMIN' || rol === 'EMPLEADO'
 
 const primerNombre = (usuario: UsuarioSesionTs) => usuario.nombre.trim().split(/\s+/)[0] ?? usuario.nombre
 
@@ -65,6 +68,8 @@ export function Header() {
   const botonMenuRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
   const conSesion = estado === 'autenticado' && usuario ? usuario : null
+  // El personal no compra en la tienda: /carrito es solo de clientes (y de visitantes, que pasan por el login).
+  const conCarrito = !esPersonal(conSesion?.rol)
   const productosCarrito = useContadorCarrito()
 
   const salir = async () => {
@@ -100,11 +105,13 @@ export function Header() {
 
         <div className={styles.acciones}>
           <Buscador className={styles.soloEscritorio} />
-          <Link to={RUTAS_CUENTA.carrito} className={`${styles.iconoBtn} ${styles.carrito}`}
-            aria-label={productosCarrito ? `Ver carrito, ${textoProductos(productosCarrito)}` : 'Ver carrito'}>
-            <Icono nombre="cart" />
-            <ContadorCarrito productos={productosCarrito} />
-          </Link>
+          {conCarrito && (
+            <Link to={RUTAS_CUENTA.carrito} className={`${styles.iconoBtn} ${styles.carrito}`}
+              aria-label={productosCarrito ? `Ver carrito, ${textoProductos(productosCarrito)}` : 'Ver carrito'}>
+              <Icono nombre="cart" />
+              <ContadorCarrito productos={productosCarrito} />
+            </Link>
+          )}
           <div className={styles.soloEscritorio}>
             {conSesion ? (
               <MenuCuenta usuario={conSesion} alSalir={() => void salir()} />
@@ -310,17 +317,19 @@ function PanelNavegacion({ id, usuario, productosCarrito, alCerrar, alSalir }: {
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Link to={RUTAS_CUENTA.carrito} className={styles.opcionCuenta} onClick={alCerrar}>
-                    <Icono nombre="cart" tamano={18} /> Carrito
-                    {productosCarrito ? (
-                      <span className={styles.contadorPanel}>
-                        {productosCarrito > 99 ? '99+' : productosCarrito}
-                        <span className={styles.oculto}> {productosCarrito === 1 ? 'producto' : 'productos'}</span>
-                      </span>
-                    ) : null}
-                  </Link>
-                </li>
+                {!esPersonal(usuario.rol) && (
+                  <li>
+                    <Link to={RUTAS_CUENTA.carrito} className={styles.opcionCuenta} onClick={alCerrar}>
+                      <Icono nombre="cart" tamano={18} /> Carrito
+                      {productosCarrito ? (
+                        <span className={styles.contadorPanel}>
+                          {productosCarrito > 99 ? '99+' : productosCarrito}
+                          <span className={styles.oculto}> {productosCarrito === 1 ? 'producto' : 'productos'}</span>
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                )}
               </ul>
               <button type="button" className={`${styles.opcionCuenta} ${styles.opcionSalir}`} onClick={alSalir}>
                 <Icono nombre="logout" tamano={18} /> Cerrar sesión

@@ -95,6 +95,18 @@ describe('Footer', () => {
     expect(within(pie).getByRole('link', { name: /flycontact555@gmail.com/ })).toHaveAttribute('href', 'mailto:flycontact555@gmail.com')
     expect(within(pie).getByText(/Todos los precios en MXN/)).toBeInTheDocument()
   })
+
+  it.each([null, 'CLIENTE'] as const)('«Mis pedidos» aparece para visitantes y clientes (%s)', (rol) => {
+    abrir(rol)
+    expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Mis pedidos' })).toHaveAttribute('href', '/mis-pedidos')
+  })
+
+  it.each(['ADMIN', 'EMPLEADO'] as const)('la cuenta de %s no ve «Mis pedidos» (no compra en la tienda)', (rol) => {
+    abrir(rol)
+    const pie = within(screen.getByRole('contentinfo'))
+    expect(pie.queryByRole('link', { name: 'Mis pedidos' })).not.toBeInTheDocument()
+    expect(pie.getByRole('link', { name: 'Preguntas frecuentes' })).toBeInTheDocument()
+  })
 })
 
 /** Contador falso: empieza sin conocer el carrito y se fija a mano. */
@@ -150,11 +162,23 @@ describe('Header · contador del carrito', () => {
     expect(screen.getByRole('link', { name: 'Ver carrito' })).toHaveTextContent('')
   })
 
-  it('las cuentas del personal no tienen carrito: sin contador', () => {
+  it.each(['ADMIN', 'EMPLEADO'] as const)('la cuenta de %s no tiene carrito: ni ícono, ni contador, ni opción en el panel móvil', async (rol) => {
     const personal = contadorFalso(5)
-    abrirConContador('EMPLEADO', personal)
+    abrirConContador(rol, personal)
     expect(personal.cargar).not.toHaveBeenCalled()
-    expect(screen.getByRole('link', { name: 'Ver carrito' })).toHaveTextContent('')
+    expect(screen.queryByRole('link', { name: /carrito/i })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    const panel = within(screen.getByRole('dialog', { name: 'Menú' }))
+    expect(panel.getByRole('link', { name: /Administrar tienda/ })).toHaveAttribute('href', '/admin')
+    expect(panel.queryByRole('link', { name: /carrito/i })).not.toBeInTheDocument()
+  })
+
+  it('mientras se verifica la sesión el carrito sigue visible (no parpadea para visitantes ni clientes)', () => {
+    const verificando: EstadoSesionTs = { estado: 'cargando', usuario: null }
+    const sesion: ISesion = { suscribir: () => () => {}, obtenerEstado: () => verificando, iniciarConGoogle: vi.fn(), cerrarSesion: vi.fn() }
+    render(<MemoryRouter><SesionProvider sesion={sesion}><Header /></SesionProvider></MemoryRouter>)
+    expect(screen.getByRole('link', { name: 'Ver carrito' })).toHaveAttribute('href', '/carrito')
   })
 
   it('el panel móvil también muestra el número junto a «Carrito»', async () => {

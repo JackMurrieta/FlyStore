@@ -33,6 +33,15 @@ export class HttpClient {
   }
 
   /**
+   * Renueva la sesión con la cookie de renovación (POST /api/auth/refresh).
+   * Comparte el candado de los 401: nunca hay dos renovaciones a la vez.
+   * Devuelve false si no hay sesión que renovar; no avisa de «sesión expirada».
+   */
+  public renovarSesion(): Promise<boolean> {
+    return this.intentarRefresh()
+  }
+
+  /**
    * GET request
    */
   public async get<T>(url: string, opciones?: OpcionesHTTP): Promise<T> {

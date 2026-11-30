@@ -4,6 +4,7 @@
  */
 
 import { Link } from 'react-router-dom'
+import { useSesion } from '@compartido/sesion/SesionContext'
 import { Icono } from '@compartido/ui/iconos/Icono'
 import { CATEGORIAS, MARCA, RUTAS_AYUDA, RUTAS_CUENTA, enlaceWhatsapp } from '@compartido/config/marca'
 import styles from './Footer.module.css'
@@ -16,8 +17,11 @@ const AYUDA = [
 ] as const
 
 export function Footer() {
+  const { tieneRol } = useSesion()
   const whatsapp = enlaceWhatsapp()
   const anio = new Date().getFullYear()
+  // «Mis pedidos» es de clientes (y de visitantes, que pasan por el login); el personal usa el panel.
+  const ayuda = tieneRol(['ADMIN', 'EMPLEADO']) ? AYUDA.filter((enlace) => enlace.ruta !== RUTAS_CUENTA.misPedidos) : AYUDA
 
   return (
     <footer className={styles.footer}>
@@ -42,7 +46,7 @@ export function Footer() {
           <nav className={styles.columna} aria-labelledby="pie-ayuda">
             <h2 id="pie-ayuda" className={styles.titulo}>Ayuda</h2>
             <ul>
-              {AYUDA.map((enlace) => (
+              {ayuda.map((enlace) => (
                 <li key={enlace.ruta}><Link to={enlace.ruta} className={styles.enlace}>{enlace.etiqueta}</Link></li>
               ))}
             </ul>

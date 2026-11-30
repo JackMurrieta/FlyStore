@@ -29,6 +29,7 @@ export default function RegistroVista() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [tipoCliente, setTipoCliente] = useState<TipoCliente>('BASE')
+  const [errorNombre, setErrorNombre] = useState<string | null>(null)
 
   const { cargando, error, exitoso, registrar, registrarConGoogle } = useRegistro(
     contenedor.autenticacionService,
@@ -38,15 +39,19 @@ export default function RegistroVista() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    // Dividir nombre completo en nombre y apellidos
-    const partes = nombreCompleto.trim().split(' ')
-    const nombre = partes[0] || ''
-    const apellidos = partes.slice(1).join(' ') || ''
+    // Dividir nombre completo en nombre y apellidos (el backend exige los dos)
+    const partes = nombreCompleto.trim().split(/\s+/).filter(Boolean)
+    if (partes.length < 2) {
+      setErrorNombre('Escribe tu nombre y al menos un apellido.')
+      return
+    }
+    const nombre = partes[0] ?? ''
+    const apellidos = partes.slice(1).join(' ')
 
     // Si la cuenta pide confirmar el correo, el enlace del correo regresa aquí después (ConfirmarCuentaVista).
     guardarRutaPendiente(redirigir)
 
-    const resultado = await registrar({
+    const cuentaCreada = await registrar({
       nombre,
       apellidos,
       email,
@@ -55,7 +60,8 @@ export default function RegistroVista() {
       tipo_usuario: tipoCliente,
     })
 
-    if (resultado && exitoso) {
+    // Se decide con lo que devuelve registrar(): «exitoso» aquí todavía es el valor del render anterior.
+    if (cuentaCreada) {
       navigate(redirigir ?? '/')
     }
   }
@@ -120,8 +126,12 @@ export default function RegistroVista() {
           <Campo
             type="text"
             value={nombreCompleto}
-            onChange={(e) => setNombreCompleto(e.target.value)}
+            onChange={(e) => {
+              setNombreCompleto(e.target.value)
+              setErrorNombre(null)
+            }}
             placeholder="Nombre completo"
+            error={errorNombre ?? undefined}
             required
             autoComplete="name"
           />
@@ -150,6 +160,7 @@ export default function RegistroVista() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Contraseña"
             required
+            minLength={6}
             autoComplete="new-password"
           />
 
