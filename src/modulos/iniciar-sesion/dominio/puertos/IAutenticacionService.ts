@@ -4,7 +4,7 @@
  */
 
 import type { LoginTs } from '../LoginTs'
-import type { RegistroTs } from '../RegistroTs'
+import type { RegistroTs, ResultadoRegistroTs } from '../RegistroTs'
 import type { AccesoTs } from '../AccesoTs'
 import type { ConfirmacionCuentaTs } from '../ConfirmacionCuentaTs'
 
@@ -16,10 +16,13 @@ export interface IAutenticacionService {
   login(credenciales: LoginTs): Promise<AccesoTs>
 
   /**
-   * Registra un nuevo usuario
-   * El token JWT se guarda automáticamente en cookie HttpOnly
+   * Registra un nuevo usuario. Si la cuenta no pide confirmar el correo, la sesión queda en
+   * cookies HttpOnly; si lo pide, devuelve a qué correo se envió el enlace.
    */
-  registro(datos: RegistroTs): Promise<AccesoTs>
+  registro(datos: RegistroTs): Promise<ResultadoRegistroTs>
+
+  /** «No me llegó el correo»: reenvía el enlace de confirmación. Devuelve el mensaje para mostrar. */
+  reenviarConfirmacion(correo: string): Promise<string>
 
   /**
    * Cierra sesión del usuario actual

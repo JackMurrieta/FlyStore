@@ -21,7 +21,7 @@ export default function IniciarSesionVista() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  const { cargando, error, login, loginConGoogle } = useIniciarSesion(
+  const { cargando, error, sinConfirmar, reenvio, reenviarConfirmacion, login, loginConGoogle } = useIniciarSesion(
     contenedor.autenticacionService,
     contenedor.sesionModel
   )
@@ -61,6 +61,13 @@ export default function IniciarSesionVista() {
         </header>
 
         {error && <Aviso tono="error">{error.mensaje}</Aviso>}
+        {sinConfirmar && (
+          reenvio.mensaje
+            ? <Aviso tono="info">{reenvio.mensaje}</Aviso>
+            : <Boton variante="secundario" anchoCompleto cargando={reenvio.enviando} onClick={() => void reenviarConfirmacion(email)}>
+                Reenviar correo de confirmación
+              </Boton>
+        )}
         {!error && searchParams.get('error') === 'google' && (
           <Aviso tono="error">No pudimos iniciar sesión con Google. Inténtalo de nuevo o entra con tu correo.</Aviso>
         )}

@@ -13,6 +13,8 @@ import type { ErrorTs } from '@compartido/tipos/ErrorTs'
 interface EstadoIniciarSesion {
   readonly cargando: boolean
   readonly error: ErrorTs | null
+  /** El correo existe pero no se ha confirmado: se ofrece reenviar el enlace. */
+  readonly sinConfirmar: boolean
 }
 
 export function useIniciarSesion(
@@ -22,18 +24,21 @@ export function useIniciarSesion(
   const [estado, setEstado] = useState<EstadoIniciarSesion>({
     cargando: false,
     error: null,
+    sinConfirmar: false,
   })
+  const [reenvio, setReenvio] = useState<{ enviando: boolean; mensaje: string | null }>({ enviando: false, mensaje: null })
 
   /**
    * Inicia sesión con email y contraseña
    */
   const login = async (credenciales: LoginTs): Promise<boolean> => {
-    setEstado({ cargando: true, error: null })
+    setEstado({ cargando: true, error: null, sinConfirmar: false })
+    setReenvio({ enviando: false, mensaje: null })
 
     try {
       const acceso = await autenticacionService.login(credenciales)
       sesionModel.establecerUsuarioAutenticado(acceso)
-      setEstado({ cargando: false, error: null })
+      setEstado({ cargando: false, error: null, sinConfirmar: false })
       return true
     } catch (error) {
       const errorApi = error as ErrorApi
@@ -43,8 +48,19 @@ export function useIniciarSesion(
           mensaje: errorApi.message,
           tipo: errorApi.tipo.toLowerCase() as 'validacion' | 'negocio' | 'red' | 'desconocido',
         },
+        sinConfirmar: errorApi.codigo === 'EMAIL_NO_CONFIRMADO',
       })
       return false
+    }
+  }
+
+  /** Reenvía el correo de confirmación a la cuenta que aún no lo confirma. */
+  const reenviarConfirmacion = async (correo: string): Promise<void> => {
+    setReenvio({ enviando: true, mensaje: null })
+    try {
+      setReenvio({ enviando: false, mensaje: await autenticacionService.reenviarConfirmacion(correo) })
+    } catch (error) {
+      setReenvio({ enviando: false, mensaje: error instanceof Error && error.message ? error.message : 'No pudimos reenviar el correo. Intenta en un minuto.' })
     }
   }
 
@@ -66,6 +82,9 @@ export function useIniciarSesion(
   return {
     cargando: estado.cargando,
     error: estado.error,
+    sinConfirmar: estado.sinConfirmar,
+    reenvio,
+    reenviarConfirmacion,
     login,
     loginConGoogle,
     limpiarError,

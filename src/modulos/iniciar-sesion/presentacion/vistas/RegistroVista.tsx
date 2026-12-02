@@ -3,9 +3,11 @@
  * Basada en diseño registrarse.png
  */
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
-import { esRutaInterna, guardarRutaPendiente } from '@compartido/sesion'
+import { esRutaInterna, guardarRutaPendiente, tomarRutaPendiente } from '@compartido/sesion'
+import { errorContrasenaNueva } from '@compartido/reglas/contrasena'
+import { MedidorContrasena } from '@compartido/ui/MedidorContrasena'
 import { contenedor } from '@app/contenedor'
 import { useRegistro } from '../hooks/useRegistro'
 import { Texto } from '@compartido/ui/Texto'
@@ -15,6 +17,7 @@ import { Aviso } from '@compartido/ui/Aviso'
 import { Radio } from '@compartido/ui/Radio'
 import { Icono } from '@compartido/ui/iconos/Icono'
 import type { TipoCliente } from '../../aplicacion/dto/RegistroDTO'
+import { RevisaTuCorreo } from '../componentes/RevisaTuCorreo'
 import styles from './RegistroVista.module.css'
 
 export default function RegistroVista() {
@@ -30,11 +33,18 @@ export default function RegistroVista() {
   const [password, setPassword] = useState('')
   const [tipoCliente, setTipoCliente] = useState<TipoCliente>('BASE')
   const [errorNombre, setErrorNombre] = useState<string | null>(null)
+  const [errorPassword, setErrorPassword] = useState<string | null>(null)
 
-  const { cargando, error, exitoso, registrar, registrarConGoogle } = useRegistro(
-    contenedor.autenticacionService,
-    contenedor.sesionModel
-  )
+  const {
+    cargando, error, pendiente, confirmada, reenvio, registrar, reenviar, comprobarConfirmacion, cambiarCorreo, registrarConGoogle,
+  } = useRegistro(contenedor.autenticacionService, contenedor.sesionModel)
+
+  // Confirmó el correo (en otra pestaña): la sesión ya está abierta, se continúa donde iba.
+  useEffect(() => {
+    if (!confirmada) return
+    const temporizador = setTimeout(() => navigate(tomarRutaPendiente() ?? redirigir ?? '/', { replace: true }), 1200)
+    return () => clearTimeout(temporizador)
+  }, [confirmada, navigate, redirigir])
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -45,13 +55,19 @@ export default function RegistroVista() {
       setErrorNombre('Escribe tu nombre y al menos un apellido.')
       return
     }
+    // Misma regla que Supabase: 8+ caracteres con minúscula, mayúscula, número y símbolo.
+    const problemaPassword = errorContrasenaNueva(password)
+    if (problemaPassword) {
+      setErrorPassword(problemaPassword)
+      return
+    }
     const nombre = partes[0] ?? ''
     const apellidos = partes.slice(1).join(' ')
 
     // Si la cuenta pide confirmar el correo, el enlace del correo regresa aquí después (ConfirmarCuentaVista).
     guardarRutaPendiente(redirigir)
 
-    const cuentaCreada = await registrar({
+    const resultado = await registrar({
       nombre,
       apellidos,
       email,
@@ -60,8 +76,9 @@ export default function RegistroVista() {
       tipo_usuario: tipoCliente,
     })
 
-    // Se decide con lo que devuelve registrar(): «exitoso» aquí todavía es el valor del render anterior.
-    if (cuentaCreada) {
+    // Sin confirmación de correo la sesión ya está abierta. Con confirmación se queda en «Revisa tu correo».
+    if (resultado === 'sesion') {
+      tomarRutaPendiente()
       navigate(redirigir ?? '/')
     }
   }
@@ -78,6 +95,12 @@ export default function RegistroVista() {
           <img src="/flyBlanco.svg" alt="FLY" className={styles.logoImagen} />
         </div>
 
+        {pendiente ? (
+          <RevisaTuCorreo correo={pendiente.correo} reenvio={reenvio} confirmada={confirmada}
+            alReenviar={() => void reenviar()}
+            alComprobar={() => void comprobarConfirmacion()}
+            alCambiarCorreo={cambiarCorreo} />
+        ) : <>
         {/* Ícono de usuario circular */}
         <div className={styles.iconoUsuario}>
           <Icono nombre="user" tamano={32} />
@@ -94,12 +117,6 @@ export default function RegistroVista() {
         </header>
 
         {error && <Aviso tono="error">{error.mensaje}</Aviso>}
-
-        {exitoso && (
-          <Aviso tono="exito">
-            Cuenta creada exitosamente. Revisa tu correo para confirmar tu cuenta.
-          </Aviso>
-        )}
 
         {/* Botón de Google primero */}
         <Boton
@@ -157,12 +174,17 @@ export default function RegistroVista() {
           <Campo
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              setErrorPassword(null)
+            }}
             placeholder="Contraseña"
             required
-            minLength={6}
+            maxLength={72}
+            error={errorPassword ?? undefined}
             autoComplete="new-password"
           />
+          <MedidorContrasena contrasena={password} />
 
           {/* Tipo de cliente */}
           <div className={styles.tipoCliente}>
@@ -217,6 +239,7 @@ export default function RegistroVista() {
             CREAR CUENTA
           </Boton>
         </form>
+        </>}
 
         {/* Footer */}
         <footer className={styles.pie}>

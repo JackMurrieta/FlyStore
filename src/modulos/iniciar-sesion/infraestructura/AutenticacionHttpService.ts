@@ -5,10 +5,11 @@
 
 import type { IAutenticacionService } from '../dominio/puertos/IAutenticacionService'
 import type { LoginTs } from '../dominio/LoginTs'
-import type { RegistroTs } from '../dominio/RegistroTs'
+import type { RegistroTs, ResultadoRegistroTs } from '../dominio/RegistroTs'
 import type { AccesoTs } from '../dominio/AccesoTs'
 import type { HttpClient } from '@infraestructura/http/HttpClient'
 import type { AccesoDTO } from '../aplicacion/dto/AccesoDTO'
+import type { RegistroPendienteDTO } from '../aplicacion/dto/RegistroDTO'
 import type { ConfirmacionCuentaDTO } from '../aplicacion/dto/ConfirmacionCuentaDTO'
 import type { ConfirmacionCuentaTs } from '../dominio/ConfirmacionCuentaTs'
 import { AccesoMapper } from '../aplicacion/mappers/AccesoMapper'
@@ -29,10 +30,19 @@ export class AutenticacionHttpService implements IAutenticacionService {
     return AccesoMapper.aTs(respuesta)
   }
 
-  async registro(datos: RegistroTs): Promise<AccesoTs> {
+  async registro(datos: RegistroTs): Promise<ResultadoRegistroTs> {
     const dto = RegistroMapper.aDTO(datos)
-    const respuesta = await this.http.post<AccesoDTO>(endpoints.auth.registro(), dto)
-    return AccesoMapper.aTs(respuesta)
+    const respuesta = await this.http.post<AccesoDTO | RegistroPendienteDTO>(endpoints.auth.registro(), dto)
+    // 200 «verificacion_requerida»: Supabase envió el correo de confirmación y aún no hay sesión.
+    if ('verificacion_requerida' in respuesta && respuesta.verificacion_requerida) {
+      return { tipo: 'confirmar', correo: respuesta.email || datos.email.trim(), mensaje: respuesta.mensaje }
+    }
+    return { tipo: 'sesion', acceso: AccesoMapper.aTs(respuesta as AccesoDTO) }
+  }
+
+  async reenviarConfirmacion(correo: string): Promise<string> {
+    const respuesta = await this.http.post<{ mensaje: string }>(endpoints.auth.reenviarConfirmacion(), { correo: correo.trim() })
+    return respuesta.mensaje
   }
 
   async logout(): Promise<void> {

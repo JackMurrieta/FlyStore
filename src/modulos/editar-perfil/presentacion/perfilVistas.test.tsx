@@ -78,7 +78,7 @@ describe('Mi perfil', () => {
     await userEvent.type(await screen.findByLabelText('Contraseña actual'), 'Actual123')
     await userEvent.type(screen.getByLabelText('Nueva contraseña'), 'corta')
     await userEvent.click(screen.getByRole('button', { name: /Cambiar contraseña/ }))
-    expect(await screen.findByText('Usa al menos 8 caracteres')).toBeInTheDocument()
+    expect(await screen.findByText(/^Le falta: al menos 8 caracteres/)).toBeInTheDocument()
     expect(gateway.cambiarContrasena).not.toHaveBeenCalled()
   })
 

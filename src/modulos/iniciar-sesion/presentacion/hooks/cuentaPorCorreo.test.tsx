@@ -7,7 +7,7 @@ import { useConfirmarCuenta, useRecuperarContrasena, useRestablecerContrasena } 
 
 function servicio(extra: Partial<IAutenticacionService> = {}): IAutenticacionService {
   return {
-    login: vi.fn(), registro: vi.fn(), logout: vi.fn(),
+    login: vi.fn(), registro: vi.fn(), logout: vi.fn(), reenviarConfirmacion: vi.fn(),
     recuperarContrasena: vi.fn().mockResolvedValue('Si hay una cuenta con ese correo, te enviamos un enlace.'),
     confirmarCuenta: vi.fn().mockResolvedValue({ tipo: 'email', mensaje: 'Tu correo quedó confirmado.', acceso: { userId: 'u', email: 'ana@correo.mx', nombre: 'Ana', apellidos: 'Torres', tipoUsuario: 'CLIENTE' } }),
     restablecerContrasena: vi.fn().mockResolvedValue(undefined),
@@ -46,11 +46,11 @@ describe('Cuenta por correo', () => {
   it('restablecer: valida, guarda y reconoce el enlace vencido (403)', async () => {
     const s = servicio({ restablecerContrasena: vi.fn().mockRejectedValueOnce(Object.assign(new Error('El enlace venció'), { statusHTTP: 403 })).mockResolvedValue(undefined) })
     const { result } = renderHook(() => useRestablecerContrasena(s))
-    await act(() => result.current.guardar('Nueva1234', 'Otra1234'))
+    await act(() => result.current.guardar('Nueva1234!', 'Otra1234!'))
     expect(result.current.errores.confirmacion).toBe('Las contraseñas no coinciden')
-    await act(() => result.current.guardar('Nueva1234', 'Nueva1234'))
+    await act(() => result.current.guardar('Nueva1234!', 'Nueva1234!'))
     expect(result.current.error).toEqual({ mensaje: 'El enlace venció', vencido: true })
-    await act(() => result.current.guardar('Nueva1234', 'Nueva1234'))
+    await act(() => result.current.guardar('Nueva1234!', 'Nueva1234!'))
     expect(result.current.listo).toBe(true)
   })
 })

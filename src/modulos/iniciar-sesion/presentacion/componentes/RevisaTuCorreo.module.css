@@ -1,0 +1,16 @@
+.panel { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.icono {
+  width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--fly-superficie-2); color: var(--fly-texto);
+}
+.iconoListo { color: #22c55e; }
+.correo { color: var(--fly-texto); font-weight: 600; overflow-wrap: anywhere; }
+.abrir {
+  width: 100%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: var(--fly-radio-control); background: var(--fly-cta); color: var(--fly-sobre-cta);
+  font: 600 14px/20px 'Inter', sans-serif; letter-spacing: 1px; text-transform: uppercase; text-decoration: none;
+}
+.abrir:hover { opacity: .9; }
+.abrir:focus-visible { outline: none; box-shadow: var(--fly-foco); }
+.ayuda { display: grid; gap: 6px; justify-items: center; }
+.acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }

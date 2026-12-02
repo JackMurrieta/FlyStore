@@ -4,13 +4,17 @@
  * al backend, que lo verifica y abre la sesión en cookies; el front nunca habla con Supabase.
  */
 
-import { useState } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { consultarRutaPendiente, tomarRutaPendiente } from '@compartido/sesion'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { avisarCuentaConfirmada, consultarRutaPendiente, tomarRutaPendiente } from '@compartido/sesion'
 import { contenedor } from '@app/contenedor'
 import { Aviso, CargaPagina, Texto } from '@compartido/ui'
 import { useConfirmarCuenta } from '../hooks/useCuentaPorCorreo'
 import styles from './IniciarSesionVista.module.css'
+
+/** Enlaces que confirman una cuenta nueva (los demás tienen su propio destino). */
+const TIPOS_REGISTRO = ['signup', 'email', 'magiclink']
+const ESPERA_REDIRECCION_MS = 2000
 
 export default function ConfirmarCuentaVista() {
   const [parametros] = useSearchParams()
@@ -18,6 +22,16 @@ export default function ConfirmarCuentaVista() {
   const [rutaPendiente] = useState(() => consultarRutaPendiente())
   const estado = useConfirmarCuenta(contenedor.autenticacionService, contenedor.sesionModel,
     parametros.get('token_hash'), parametros.get('type'))
+  const navegar = useNavigate()
+  // Registro confirmado con la sesión abierta: avisa a la pestaña donde se registró y sigue solo.
+  const registroConfirmado = estado.fase === 'listo' && estado.confirmacion.acceso !== null
+    && TIPOS_REGISTRO.includes(estado.confirmacion.tipo)
+  useEffect(() => {
+    if (!registroConfirmado) return
+    avisarCuentaConfirmada()
+    const temporizador = setTimeout(() => navegar(tomarRutaPendiente() ?? '/', { replace: true }), ESPERA_REDIRECCION_MS)
+    return () => clearTimeout(temporizador)
+  }, [registroConfirmado, navegar])
 
   if (estado.fase === 'confirmando') return <CargaPagina texto="Confirmando tu enlace…" diseno="formulario" conEncabezado={false} />
 
@@ -55,6 +69,11 @@ export default function ConfirmarCuentaVista() {
           ) : (
             <>
               <Aviso tono={confirmacion?.acceso ? 'exito' : 'info'}>{confirmacion?.mensaje}</Aviso>
+              {registroConfirmado && (
+                <Texto variante="cuerpo-s" tono="secundario" aria-live="polite">
+                  Tu sesión ya está abierta. {rutaPendiente ? 'Te regresamos a tu compra…' : 'Te llevamos a la tienda…'}
+                </Texto>
+              )}
               {confirmacion?.tipo === 'email_change'
                 ? <Link to="/perfil/seguridad" className={styles.botonEnlace}>Ir a mi perfil</Link>
                 : rutaPendiente && confirmacion?.acceso

@@ -6,7 +6,7 @@
 
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Aviso, Boton, Campo, Dialogo, Icono, Texto } from '@compartido/ui'
+import { Aviso, Boton, Campo, Dialogo, Icono, MedidorContrasena, Texto } from '@compartido/ui'
 import type { PerfilTs } from '../../dominio/PerfilTs'
 import { useSeguridad } from '../hooks/useSeguridad'
 import { TarjetaPerfil } from '../componentes/PaginaPerfil'
@@ -67,7 +67,7 @@ export default function SeguridadView({ perfil }: { readonly perfil: PerfilTs })
       </TarjetaPerfil>
 
       <TarjetaPerfil id="contrasena" titulo="Contraseña" icono="lock"
-        descripcion={soloGoogle ? 'Tu cuenta entra con Google, así que no tiene contraseña de FlyStore.' : 'Mínimo 8 caracteres, con letras y números.'}>
+        descripcion={soloGoogle ? 'Tu cuenta entra con Google, así que no tiene contraseña de FlyStore.' : 'Mínimo 8 caracteres, con minúscula, mayúscula, número y símbolo.'}>
         {!soloGoogle && (
           <form className={estilos.formulario} onSubmit={enviarContrasena} noValidate>
             {vm.contrasenaCambiada && (
@@ -86,6 +86,7 @@ export default function SeguridadView({ perfil }: { readonly perfil: PerfilTs })
                 onChange={(e) => vm.cambiarContrasena('confirmacion', e.target.value)} autoComplete="new-password"
                 error={vm.erroresContrasena.confirmacion} />
             </div>
+            <MedidorContrasena contrasena={vm.contrasena.nueva} />
             <div className={estilos.acciones}>
               <Boton type="submit" variante="primario" cargando={vm.cambiandoContrasena} icono={<Icono nombre="lock" tamano={18} />}>
                 Cambiar contraseña

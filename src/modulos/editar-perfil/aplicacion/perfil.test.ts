@@ -24,9 +24,9 @@ describe('PerfilMapper y reglas', () => {
     expect(validarDatosPersonales({ nombre: 'Ana', apellidos: 'Torres', telefono: '' })).toEqual({})
     expect(validarCorreo('ANA@correo.mx', 'ana@correo.mx')).toBe('Ese ya es tu correo actual')
     expect(validarCorreo('ana@', 'x@y.mx')).toBe('Revisa el correo; no es válido')
-    expect(validarContrasena('vieja1', 'corta1', 'corta1')).toEqual({ nueva: 'Usa al menos 8 caracteres' })
-    expect(validarContrasena('vieja1', 'soloLetras', 'soloLetras')).toEqual({ nueva: 'Combina letras y números' })
-    expect(validarContrasena('', 'Nueva1234', 'Otra1234')).toEqual({ actual: 'Escribe tu contraseña actual', confirmacion: 'Las contraseñas no coinciden' })
+    expect(validarContrasena('vieja1', 'corta1', 'corta1')).toEqual({ nueva: 'Le falta: al menos 8 caracteres, una letra mayúscula, un símbolo' })
+    expect(validarContrasena('vieja1', 'soloLetras', 'soloLetras')).toEqual({ nueva: 'Le falta: un número, un símbolo' })
+    expect(validarContrasena('', 'Nueva1234!', 'Otra1234!')).toEqual({ actual: 'Escribe tu contraseña actual', confirmacion: 'Las contraseñas no coinciden' })
   })
 })
 
@@ -66,10 +66,10 @@ describe('PerfilModel', () => {
   it('cambia la contraseña y muestra el rechazo del backend', async () => {
     const gateway = gatewayFalso()
     const { perfil } = crearModelosPerfil(gateway, sesionFalsa())
-    expect(await perfil.cambiarContrasena('Actual123', 'Nueva1234', 'Nueva1234')).toBe(true)
-    expect(gateway.cambiarContrasena).toHaveBeenCalledWith('Actual123', 'Nueva1234')
+    expect(await perfil.cambiarContrasena('Actual123', 'Nueva1234!', 'Nueva1234!')).toBe(true)
+    expect(gateway.cambiarContrasena).toHaveBeenCalledWith('Actual123', 'Nueva1234!')
     vi.mocked(gateway.cambiarContrasena).mockRejectedValueOnce(new Error('La contraseña actual no es correcta'))
-    expect(await perfil.cambiarContrasena('Mala1234', 'Nueva1234', 'Nueva1234')).toBe(false)
+    expect(await perfil.cambiarContrasena('Mala1234', 'Nueva1234!', 'Nueva1234!')).toBe(false)
     expect(perfil.obtenerEstado().errorContrasena).toBe('La contraseña actual no es correcta')
   })
 

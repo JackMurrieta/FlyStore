@@ -63,11 +63,7 @@ export const auth = {
    */
   logout: () => `${API_BASE}/api/auth/logout`,
 
-  /**
-   * POST /api/auth/reenviar-confirmacion
-   * Body: { correo }
-   * Response: 204
-   */
+  /** POST { correo } → 202 MensajeDTO. Reenvía el correo para confirmar el registro (uno por minuto). */
   reenviarConfirmacion: () => `${API_BASE}/api/auth/reenviar-confirmacion`,
 
   /** POST { correo } → 202 MensajeDTO. Envía el enlace para restablecer la contraseña. */

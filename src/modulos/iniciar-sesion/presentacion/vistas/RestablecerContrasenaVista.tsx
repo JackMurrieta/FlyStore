@@ -9,7 +9,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useSesion } from '@compartido/sesion'
 import { contenedor } from '@app/contenedor'
-import { Aviso, Boton, Campo, Texto } from '@compartido/ui'
+import { Aviso, Boton, Campo, MedidorContrasena, Texto } from '@compartido/ui'
 import { useRestablecerContrasena } from '../hooks/useCuentaPorCorreo'
 import styles from './IniciarSesionVista.module.css'
 
@@ -37,7 +37,7 @@ export default function RestablecerContrasenaVista() {
         <header className={styles.encabezado}>
           <Texto variante="h2" como="h1">{invitacion ? 'Crea tu contraseña' : 'Crea tu nueva contraseña'}</Texto>
           <Texto variante="cuerpo" tono="secundario">
-            {invitacion ? 'Con ella entrarás al panel de FlyStore. ' : ''}Usa al menos 8 caracteres, con letras y números.
+            {invitacion ? 'Con ella entrarás al panel de FlyStore. ' : ''}Usa al menos 8 caracteres, con minúscula, mayúscula, número y símbolo.
           </Texto>
         </header>
 
@@ -60,7 +60,8 @@ export default function RestablecerContrasenaVista() {
               </Aviso>
             )}
             <Campo etiqueta="Nueva contraseña" type="password" value={nueva} onChange={(e) => setNueva(e.target.value)}
-              autoComplete="new-password" error={errores.nueva} ayuda="Mínimo 8 caracteres, con letras y números" />
+              autoComplete="new-password" maxLength={72} error={errores.nueva} />
+            <MedidorContrasena contrasena={nueva} />
             <Campo etiqueta="Confirma tu nueva contraseña" type="password" value={confirmacion}
               onChange={(e) => setConfirmacion(e.target.value)} autoComplete="new-password" error={errores.confirmacion} />
             <Boton type="submit" variante="primario" anchoCompleto cargando={guardando}>{invitacion ? 'Crear contraseña' : 'Guardar contraseña'}</Boton>

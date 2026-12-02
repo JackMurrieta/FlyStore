@@ -10,6 +10,8 @@ export { Boton } from './Boton'
 export type { BotonProps, VarianteBoton } from './Boton'
 
 export { Campo } from './Campo'
+export { MedidorContrasena } from './MedidorContrasena'
+export type { MedidorContrasenaProps } from './MedidorContrasena'
 export type { CampoProps } from './Campo'
 
 export { Aviso } from './Aviso'
