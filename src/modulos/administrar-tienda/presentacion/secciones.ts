@@ -1,6 +1,7 @@
 /**
  * Secciones del panel «Administrar tienda». Las que aún no tienen backend (`disponible: false`)
  * aparecen en la barra lateral con «Pronto» y abren una página que explica qué incluirán.
+ * Empleados y Configuración son solo del administrador.
  */
 import type { NombreIcono } from '@compartido/ui/iconos/Icono'
 import type { RolTs } from '@compartido/sesion'
@@ -8,8 +9,8 @@ import type { RolTs } from '@compartido/sesion'
 export const RUTA_PANEL = '/admin'
 
 export type ClaveSeccion =
-  | 'inicio' | 'pedidos' | 'catalogo' | 'inventario' | 'codigos'
-  | 'clientes' | 'empleados' | 'reportes' | 'configuracion'
+  | 'inicio' | 'pedidos' | 'catalogo' | 'marcas' | 'inventario' | 'codigos'
+  | 'clientes' | 'contenido' | 'empleados' | 'reportes' | 'configuracion'
 
 export interface SeccionPanel {
   readonly clave: ClaveSeccion
@@ -32,24 +33,25 @@ export const SECCIONES_PANEL: readonly SeccionPanel[] = [
     descripcion: 'Pagos por validar y estados de entrega y envío.' },
   { clave: 'catalogo', etiqueta: 'Catálogo', ruta: `${RUTA_PANEL}/catalogo`, icono: 'tag', disponible: true, roles: PERSONAL,
     descripcion: 'Productos, variantes, fotos por color y precios.' },
+  { clave: 'marcas', etiqueta: 'Marcas', ruta: `${RUTA_PANEL}/marcas`, icono: 'award', disponible: true, roles: PERSONAL,
+    descripcion: 'Marcas del catálogo, su logo y si se ven en la tienda.' },
   { clave: 'inventario', etiqueta: 'Inventario', ruta: `${RUTA_PANEL}/inventario`, icono: 'package', disponible: false, roles: PERSONAL,
     descripcion: 'Existencias por variante en un solo lugar.',
     incluira: ['Existencias por color y talla', 'Entradas y ajustes de stock con motivo', 'Alertas de stock bajo'] },
-  { clave: 'codigos', etiqueta: 'Códigos de descuento', ruta: `${RUTA_PANEL}/codigos-descuento`, icono: 'percent', disponible: false, roles: PERSONAL,
-    descripcion: 'Códigos que el cliente canjea en el carrito.',
-    incluira: ['Crear códigos para un producto', 'Porcentaje, vigencia y número de usos', 'Ver cuántas veces se usó cada código'] },
-  { clave: 'clientes', etiqueta: 'Clientes', ruta: `${RUTA_PANEL}/clientes`, icono: 'users', disponible: false, roles: PERSONAL,
-    descripcion: 'Quién compra y con qué tipo de precio.',
-    incluira: ['Buscar por nombre, correo o teléfono', 'Tipo de cliente (Base, Mayoreo, Distribuidor…)', 'Historial de pedidos de cada cliente'] },
-  { clave: 'empleados', etiqueta: 'Empleados', ruta: `${RUTA_PANEL}/empleados`, icono: 'briefcase', disponible: false, roles: ['ADMIN'],
-    descripcion: 'Cuentas del personal de la tienda.',
-    incluira: ['Dar de alta y de baja a empleados', 'Rol de cada cuenta', 'Último acceso'] },
+  { clave: 'codigos', etiqueta: 'Códigos de descuento', ruta: `${RUTA_PANEL}/codigos-descuento`, icono: 'percent', disponible: true, roles: PERSONAL,
+    descripcion: 'Códigos que el cliente canjea en el carrito.' },
+  { clave: 'clientes', etiqueta: 'Clientes', ruta: `${RUTA_PANEL}/clientes`, icono: 'users', disponible: true, roles: PERSONAL,
+    descripcion: 'Quién compra y con qué tipo de precio.' },
+  { clave: 'contenido', etiqueta: 'Contenido del sitio', ruta: `${RUTA_PANEL}/contenido`, icono: 'layout', disponible: true, roles: PERSONAL,
+    descripcion: 'Carrusel, filas de productos, tarjetas y textos del inicio.' },
+  { clave: 'empleados', etiqueta: 'Empleados', ruta: `${RUTA_PANEL}/empleados`, icono: 'briefcase', disponible: true, roles: ['ADMIN'],
+    descripcion: 'Cuentas del personal de la tienda.' },
   { clave: 'reportes', etiqueta: 'Reportes', ruta: `${RUTA_PANEL}/reportes`, icono: 'chart', disponible: false, roles: PERSONAL,
     descripcion: 'Tableros de ventas.',
     incluira: ['Ventas por día, semana y mes', 'Ventas por línea y por marca', 'Productos más vendidos'] },
   { clave: 'configuracion', etiqueta: 'Configuración', ruta: `${RUTA_PANEL}/configuracion`, icono: 'settings', disponible: false, roles: ['ADMIN'],
     descripcion: 'Datos generales de la tienda.',
-    incluira: ['Datos de contacto y WhatsApp', 'Cuenta bancaria para transferencias', 'Costos de envío'] },
+    incluira: ['Cuenta bancaria para transferencias', 'Costos de envío'] },
 ]
 
 export function seccionesPara(rol: RolTs | null | undefined): SeccionPanel[] {

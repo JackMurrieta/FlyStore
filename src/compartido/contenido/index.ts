@@ -1,0 +1,5 @@
+export type { ITextosSitio } from './ITextosSitio'
+export type { TextosTiendaTs } from './TextosTiendaTs'
+export { TextosSitioProvider } from './TextosSitioProvider'
+export type { TextosSitioProviderProps } from './TextosSitioProvider'
+export { useTextosSitio, TEXTOS_PREDETERMINADOS } from './useTextosSitio'

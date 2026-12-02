@@ -219,7 +219,12 @@ export const catalogoAdmin = {
  const params = new URLSearchParams()
  for (const [clave, valor] of Object.entries(filtros)) if (valor?.trim()) params.set(clave, valor.trim())
  return API_BASE + '/api/productos/buscar?' + params
- }
+ },
+ /** GET → PaginaProductosDTO · búsqueda acotada por texto (clave o nombre) para elegir productos en el panel */
+ buscarPagina: (texto: string, tamano: number) => {
+ const params = new URLSearchParams({ texto: texto.trim(), pagina: '0', tamano: String(tamano) })
+ return API_BASE + '/api/admin/productos/buscar?' + params
+ },
 } as const
 
 /**
@@ -234,4 +239,70 @@ export const catalogo = {
   buscar: (consulta: string) => `${API_BASE}/api/catalogo/buscar${consulta ? `?${consulta}` : ''}`,
   /** GET /api/catalogo/productos/{id} · ficha con variantes y esquemas de precio */
   producto: (id: number) => `${API_BASE}/api/catalogo/productos/${encodeURIComponent(String(id))}`,
+} as const
+
+/**
+ * Panel «Administrar tienda» · Clientes, Empleados, Marcas y Códigos de descuento.
+ * Rutas del personal (ADMIN y EMPLEADO; Empleados solo ADMIN). El JSON usa snake_case.
+ */
+const ADMIN = `${API_BASE}/api/admin`
+
+export const adminClientes = {
+  /** GET ?texto&tipo&estado&pagina → PaginaClientesDTO (20 por página) */
+  listar: (consulta: string) => `${ADMIN}/clientes${consulta ? `?${consulta}` : ''}`,
+  /** GET → ClienteDetalleAdminDTO (cliente, direcciones y pedidos) */
+  detalle: (id: number) => `${ADMIN}/clientes/${id}`,
+  /** PATCH { tipo } → ClienteAdminDTO */
+  tipo: (id: number) => `${ADMIN}/clientes/${id}/tipo`,
+  /** PATCH { activo } → ClienteAdminDTO · desactivar bloquea su inicio de sesión */
+  estado: (id: number) => `${ADMIN}/clientes/${id}/estado`,
+} as const
+
+export const adminEmpleados = {
+  /** GET → EmpleadoAdminDTO[] · POST InvitarEmpleadoPeticionDTO → 201 EmpleadoAdminDTO (envía la invitación) */
+  lista: () => `${ADMIN}/empleados`,
+  /** PATCH { activo } → EmpleadoAdminDTO */
+  estado: (id: number) => `${ADMIN}/empleados/${id}/estado`,
+} as const
+
+export const adminMarcas = {
+  /** GET → MarcaAdminDTO[] · POST multipart («marca» JSON + «logo») → 201 MarcaAdminDTO */
+  lista: () => `${ADMIN}/marcas`,
+  /** PUT multipart → MarcaAdminDTO · DELETE → 204 (409 si tiene productos) */
+  marca: (id: number) => `${ADMIN}/marcas/${id}`,
+} as const
+
+export const adminCodigosDescuento = {
+  /** GET → CodigoDescuentoAdminDTO[] · POST GuardarCodigoDescuentoPeticionDTO → 201 */
+  lista: () => `${ADMIN}/codigos-descuento`,
+  /** PUT GuardarCodigoDescuentoPeticionDTO → CodigoDescuentoAdminDTO */
+  codigo: (id: number) => `${ADMIN}/codigos-descuento/${id}`,
+  /** PATCH { activo } → CodigoDescuentoAdminDTO */
+  estado: (id: number) => `${ADMIN}/codigos-descuento/${id}/estado`,
+} as const
+
+/** Contenido del sitio que edita el personal (carrusel, tarjetas promocionales, filas del inicio y textos). */
+export const adminContenido = {
+  /** GET ?ubicacion=CARRUSEL|PROMOCION → BannerDTO[] · POST multipart («banner» + «imagen») → 201 BannerDTO */
+  banners: (ubicacion?: string) => `${ADMIN}/contenido/banners${ubicacion ? `?ubicacion=${encodeURIComponent(ubicacion)}` : ''}`,
+  /** PUT multipart → BannerDTO · DELETE → 204 */
+  banner: (id: number) => `${ADMIN}/contenido/banners/${id}`,
+  /** PUT { ids } → BannerDTO[] en el nuevo orden */
+  ordenBanners: (ubicacion: string) => `${ADMIN}/contenido/banners/orden?ubicacion=${encodeURIComponent(ubicacion)}`,
+  /** GET → SeccionInicioAdminDTO[] · POST GuardarSeccionInicioPeticionDTO → 201 */
+  secciones: () => `${ADMIN}/contenido/secciones`,
+  /** PUT → SeccionInicioAdminDTO · DELETE → 204 */
+  seccion: (id: number) => `${ADMIN}/contenido/secciones/${id}`,
+  /** PUT { ids } → SeccionInicioAdminDTO[] */
+  ordenSecciones: () => `${ADMIN}/contenido/secciones/orden`,
+  /** GET → TextosSitioDTO · PUT TextosSitioDTO (solo las claves que cambian) */
+  textos: () => `${ADMIN}/contenido/textos`,
+} as const
+
+/** Contenido público de la tienda (sin sesión; con sesión de cliente las filas usan su precio). */
+export const contenido = {
+  /** GET → ContenidoInicioDTO */
+  inicio: () => `${API_BASE}/api/contenido/inicio`,
+  /** GET → TextosSitioDTO */
+  sitio: () => `${API_BASE}/api/contenido/sitio`,
 } as const

@@ -78,3 +78,6 @@
   .whatsapp:active { translate: 0 -3px; transition: translate 220ms var(--fly-motion-ease),scale 220ms var(--fly-motion-ease),rotate 220ms var(--fly-motion-ease),box-shadow 220ms,filter 220ms,text-underline-offset 220ms; }
   .logo:active { scale: 1.035; transition: translate 220ms var(--fly-motion-ease),scale 220ms var(--fly-motion-ease),rotate 220ms var(--fly-motion-ease),box-shadow 220ms,filter 220ms,text-underline-offset 220ms; }
 }
+
+/* Ciudad de la tienda (la edita el personal en «Contenido del sitio») */
+.ciudad { margin: 0; color: var(--fly-texto-2); font: 400 13px/19px 'Inter', sans-serif; }

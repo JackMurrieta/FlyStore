@@ -91,6 +91,7 @@
 }
 
 .izquierda { width: 520px; }
+.ancho { width: 720px; }
 .izquierda .encabezado { align-items: flex-start; gap: 18px; margin-bottom: 12px; }
 .izquierda .titulo { text-align: left; }
 .peligro { color: var(--fly-estado-error); }

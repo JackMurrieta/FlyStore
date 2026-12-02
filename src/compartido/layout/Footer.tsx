@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import { useSesion } from '@compartido/sesion/SesionContext'
 import { Icono } from '@compartido/ui/iconos/Icono'
 import { CATEGORIAS, MARCA, RUTAS_AYUDA, RUTAS_CUENTA, enlaceWhatsapp } from '@compartido/config/marca'
+import { useTextosSitio } from '@compartido/contenido/useTextosSitio'
 import styles from './Footer.module.css'
 
 const AYUDA = [
@@ -18,7 +19,9 @@ const AYUDA = [
 
 export function Footer() {
   const { tieneRol } = useSesion()
-  const whatsapp = enlaceWhatsapp()
+  // Descripción y contacto los edita el personal en «Contenido del sitio»; vacío = no se muestra.
+  const textos = useTextosSitio()
+  const whatsapp = enlaceWhatsapp(undefined, textos.whatsapp)
   const anio = new Date().getFullYear()
   // «Mis pedidos» es de clientes (y de visitantes, que pasan por el login); el personal usa el panel.
   const ayuda = tieneRol(['ADMIN', 'EMPLEADO']) ? AYUDA.filter((enlace) => enlace.ruta !== RUTAS_CUENTA.misPedidos) : AYUDA
@@ -31,7 +34,7 @@ export function Footer() {
             <Link to="/" className={styles.logo} aria-label="FlyStore, ir al inicio">
               <img src="/flyBlanco.svg" alt="" width={76} height={44} />
             </Link>
-            <p className={styles.descripcion}>{MARCA.descripcion}</p>
+            {textos.descripcion && <p className={styles.descripcion}>{textos.descripcion}</p>}
           </div>
 
           <nav className={styles.columna} aria-labelledby="pie-tienda">
@@ -54,14 +57,17 @@ export function Footer() {
 
           <div className={styles.columna}>
             <h2 className={styles.titulo}>Contacto</h2>
-            <a href={`mailto:${MARCA.correoContacto}`} className={styles.correo}>
-              <Icono nombre="mail" tamano={16} /> {MARCA.correoContacto}
-            </a>
+            {textos.correo && (
+              <a href={`mailto:${textos.correo}`} className={styles.correo}>
+                <Icono nombre="mail" tamano={16} /> {textos.correo}
+              </a>
+            )}
             {whatsapp && (
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={styles.whatsapp}>
                 <Icono nombre="whatsapp" tamano={18} /> Escríbenos por WhatsApp
               </a>
             )}
+            {textos.ciudad && <p className={styles.ciudad}>{textos.ciudad}</p>}
           </div>
         </div>
 

@@ -35,6 +35,11 @@ const DetallePedidoVista = lazy(() => import('@modulos/administrar-pedidos').the
 const PanelTienda = lazy(() => import('@modulos/administrar-tienda').then(m => ({ default: m.PanelTienda })))
 const InicioPanelView = lazy(() => import('@modulos/administrar-tienda').then(m => ({ default: m.InicioPanelView })))
 const ProximamenteView = lazy(() => import('@modulos/administrar-tienda').then(m => ({ default: m.ProximamenteView })))
+const ClientesAdminVista = lazy(() => import('@modulos/administrar-clientes').then(m => ({ default: m.ClientesAdminVista })))
+const EmpleadosAdminVista = lazy(() => import('@modulos/administrar-empleados').then(m => ({ default: m.EmpleadosAdminVista })))
+const MarcasAdminVista = lazy(() => import('@modulos/administrar-marcas').then(m => ({ default: m.MarcasAdminVista })))
+const CodigosDescuentoVista = lazy(() => import('@modulos/administrar-descuentos').then(m => ({ default: m.CodigosDescuentoVista })))
+const ContenidoAdminVista = lazy(() => import('@modulos/administrar-contenido').then(m => ({ default: m.ContenidoAdminVista })))
 // CU-03 Administrar catálogo (dentro del panel)
 const CatalogoAdminVista = lazy(() => import('./vistas/CatalogoAdminVista'))
 const ProductoFormularioVista = lazy(() => import('./vistas/ProductoFormularioVista'))
@@ -113,7 +118,7 @@ export function Rutas() {
         <Route path="/terminos" element={<TerminosVista />} />
         <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentesVista />} />
 
-        {/* Panel «Administrar tienda» (solo personal): pedidos, catálogo y secciones «Pronto» */}
+        {/* Panel «Administrar tienda» (solo personal): pedidos, catálogo, marcas, códigos, clientes, contenido, empleados y secciones «Pronto» */}
         <Route
           path="/admin"
           element={
@@ -130,11 +135,14 @@ export function Rutas() {
           <Route path="catalogo" element={<CatalogoAdminVista />} />
           <Route path="catalogo/nuevo" element={<ProductoFormularioVista />} />
           <Route path="catalogo/:idProducto/editar" element={<ProductoFormularioVista />} />
+          {/* Marcas, códigos de descuento, clientes, contenido del sitio y empleados (solo ADMIN) */}
+          <Route path="marcas" element={<MarcasAdminVista />} />
+          <Route path="codigos-descuento" element={<CodigosDescuentoVista />} />
+          <Route path="clientes" element={<ClientesAdminVista />} />
+          <Route path="contenido" element={<ContenidoAdminVista />} />
+          <Route path="empleados" element={<EmpleadosAdminVista />} />
           {/* Secciones sin backend todavía */}
           <Route path="inventario" element={<ProximamenteView seccion="inventario" />} />
-          <Route path="codigos-descuento" element={<ProximamenteView seccion="codigos" />} />
-          <Route path="clientes" element={<ProximamenteView seccion="clientes" />} />
-          <Route path="empleados" element={<ProximamenteView seccion="empleados" />} />
           <Route path="reportes" element={<ProximamenteView seccion="reportes" />} />
           <Route path="configuracion" element={<ProximamenteView seccion="configuracion" />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />

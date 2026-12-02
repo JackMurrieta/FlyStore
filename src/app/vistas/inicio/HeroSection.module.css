@@ -178,3 +178,8 @@
 @media (hover: none), (pointer: coarse) {
   .cta:active { translate: 0 -3px; transition: translate 220ms var(--fly-motion-ease),scale 220ms var(--fly-motion-ease),rotate 220ms var(--fly-motion-ease),box-shadow 220ms,filter 220ms,text-underline-offset 220ms; }
 }
+
+/* Primera carga del contenido del inicio: se reserva el espacio del carrusel */
+.hero[data-cargando='true'] {
+  background: var(--fly-superficie);
+}

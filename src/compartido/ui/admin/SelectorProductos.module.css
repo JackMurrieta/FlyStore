@@ -1,0 +1,42 @@
+.selector { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; color: var(--fly-texto); }
+.selector legend { padding: 0; margin-bottom: 2px; }
+
+.buscador {
+  display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 48px;
+  border-radius: var(--fly-radio-control); border: 1px solid var(--fly-borde-fuerte);
+  background: var(--fly-superficie-hundida); color: var(--fly-texto-2);
+}
+.buscador:focus-within { border-color: var(--fly-texto); }
+.entrada { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--fly-texto); font: 400 15px/22px 'Inter', sans-serif; }
+.entrada:focus { outline: none; }
+
+.resultados {
+  max-height: 260px; overflow-y: auto; padding: 8px;
+  border-radius: var(--fly-radio-tarjeta); border: 1px solid var(--fly-borde); background: var(--fly-superficie);
+}
+.resultados ul, .elegidos { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.resultados li, .elegidos li {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 8px; border-radius: var(--fly-radio-control);
+}
+.resultados li:hover { background: var(--fly-superficie-2); }
+.resultados li > :first-child, .elegidos li > div:first-of-type { flex: 1; min-width: 0; }
+
+.elegidos li { border: 1px solid var(--fly-borde); background: var(--fly-superficie); }
+.posicion {
+  width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%;
+  background: var(--fly-superficie-2); color: var(--fly-texto-2); font: 600 12px/1 'Inter', sans-serif;
+}
+.accionesFila { display: flex; gap: 2px; flex-shrink: 0; }
+.ninguno { margin: 0; padding: 14px; text-align: center; color: var(--fly-texto-2); font: 400 13px/18px 'Inter', sans-serif;
+  border: 1px dashed var(--fly-borde-fuerte); border-radius: var(--fly-radio-tarjeta); }
+
+.botonIcono, .botonTexto {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0;
+  border: 0; border-radius: var(--fly-radio-control); background: transparent; color: var(--fly-texto-2); cursor: pointer;
+}
+.botonIcono { width: 32px; height: 32px; }
+.botonTexto { padding: 6px 10px; font: 500 13px/18px 'Inter', sans-serif; color: var(--fly-texto); }
+.botonIcono:hover:not(:disabled), .botonTexto:hover:not(:disabled) { background: var(--fly-superficie-2); color: var(--fly-texto); }
+.botonIcono:focus-visible, .botonTexto:focus-visible { outline: none; box-shadow: var(--fly-foco); }
+.botonIcono:disabled, .botonTexto:disabled { opacity: .45; cursor: not-allowed; }

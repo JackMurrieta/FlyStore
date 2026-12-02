@@ -1,6 +1,6 @@
 /**
  * /auth/confirmar?token_hash=…&type=… · Destino de los enlaces de los correos de Supabase
- * (confirmar registro, restablecer contraseña y confirmar cambio de correo). Envía el token_hash
+ * (confirmar registro, restablecer contraseña, invitación de empleado y confirmar cambio de correo). Envía el token_hash
  * al backend, que lo verifica y abre la sesión en cookies; el front nunca habla con Supabase.
  */
 
@@ -23,6 +23,10 @@ export default function ConfirmarCuentaVista() {
 
   if (estado.fase === 'listo' && estado.confirmacion.tipo === 'recovery' && estado.confirmacion.acceso) {
     return <Navigate to="/restablecer-contrasena" replace />
+  }
+  // Empleado invitado desde el panel: el enlace abre su sesión y ahora crea su contraseña.
+  if (estado.fase === 'listo' && estado.confirmacion.tipo === 'invite' && estado.confirmacion.acceso) {
+    return <Navigate to="/restablecer-contrasena?invitacion=1" replace />
   }
 
   const confirmacion = estado.fase === 'listo' ? estado.confirmacion : null

@@ -10,7 +10,7 @@ import { Boton } from '@compartido/ui/Boton'
 import type { ConteoTs } from '../../dominio/ResumenTiendaTs'
 import { useModelosPanel } from '../PanelTiendaContext'
 import { useResumenTienda } from '../hooks/useResumenTienda'
-import { RUTA_PANEL, SECCIONES_PANEL, seccionesPara } from '../secciones'
+import { RUTA_PANEL, seccionPorClave, seccionesPara } from '../secciones'
 import estilos from '../componentes/panel.module.css'
 
 const horaCorta = new Intl.DateTimeFormat('es-MX', { hour: 'numeric', minute: '2-digit' })
@@ -58,9 +58,9 @@ export function InicioPanelView() {
         <h2 id="titulo-accesos" className={estilos.tituloSeccion}>Accesos rápidos</h2>
         <div className={estilos.accesos}>
           <Acceso ruta={`${RUTA_PANEL}/catalogo/nuevo`} icono="plus" titulo="Nuevo producto" detalle="Con variantes y fotos por color" principal />
-          <Acceso ruta={`${RUTA_PANEL}/pedidos`} icono="clipboard" titulo="Pedidos" detalle={SECCIONES_PANEL[1]!.descripcion} />
+          <Acceso ruta={`${RUTA_PANEL}/pedidos`} icono="clipboard" titulo="Pedidos" detalle={seccionPorClave('pedidos').descripcion} />
           <Acceso ruta={`${RUTA_PANEL}/catalogo`} icono="tag" titulo="Catálogo" detalle="Buscar, editar o dar de baja" />
-          <Acceso ruta="/" icono="store" titulo="Ver la tienda" detalle="Como la ven tus clientes" />
+          <Acceso ruta={`${RUTA_PANEL}/contenido`} icono="layout" titulo="Contenido del sitio" detalle="Carrusel y productos del inicio" />
         </div>
       </section>
 

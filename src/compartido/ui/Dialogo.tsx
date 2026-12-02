@@ -11,6 +11,8 @@ export interface DialogoProps {
   readonly children: ReactNode
   readonly alineacion?: 'centro' | 'izquierda'
   readonly tonoIcono?: 'neutro' | 'peligro'
+  /** «ancho» para formularios largos del panel (720 px). */
+  readonly ancho?: 'normal' | 'ancho'
 }
 
 /**
@@ -27,7 +29,7 @@ export interface DialogoProps {
  *   <Boton onClick={confirmar}>Confirmar</Boton>
  * </Dialogo>
  */
-export function Dialogo({ abierto, alCerrar, titulo, icono, children, alineacion = 'centro', tonoIcono = 'neutro' }: DialogoProps) {
+export function Dialogo({ abierto, alCerrar, titulo, icono, children, alineacion = 'centro', tonoIcono = 'neutro', ancho = 'normal' }: DialogoProps) {
   const tituloId = useId()
   const dialogoRef = useRef<HTMLDivElement>(null)
   const botonCerrarRef = useRef<HTMLButtonElement>(null)
@@ -100,7 +102,7 @@ export function Dialogo({ abierto, alCerrar, titulo, icono, children, alineacion
 
   return (
     <div className={estilos.velo} onClick={manejarClicVelo} role="dialog" aria-modal="true" aria-labelledby={tituloId}>
-      <div className={`${estilos.dialogo} ${alineacion === 'izquierda' ? estilos.izquierda : ''}`} ref={dialogoRef}>
+      <div className={`${estilos.dialogo} ${alineacion === 'izquierda' ? estilos.izquierda : ''} ${ancho === 'ancho' ? estilos.ancho : ''}`} ref={dialogoRef}>
         <button
           ref={botonCerrarRef}
           className={estilos.botonCerrar}

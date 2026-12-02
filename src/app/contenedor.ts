@@ -25,6 +25,18 @@ import { PedidosAdminModel } from '@modulos/administrar-pedidos/aplicacion/Pedid
 import { ResumenTiendaModel } from '@modulos/administrar-tienda/aplicacion/ResumenTiendaModel'
 import { ResumenTiendaHttpGateway } from '@modulos/administrar-tienda/infraestructura/ResumenTiendaHttpGateway'
 import type { ModelosPanel } from '@modulos/administrar-tienda/presentacion/PanelTiendaContext'
+import { ClientesAdminModel } from '@modulos/administrar-clientes/aplicacion/ClientesAdminModel'
+import { ClientesAdminHttpService } from '@modulos/administrar-clientes/infraestructura/ClientesAdminHttpService'
+import { EmpleadosAdminModel } from '@modulos/administrar-empleados/aplicacion/EmpleadosAdminModel'
+import { EmpleadosAdminHttpService } from '@modulos/administrar-empleados/infraestructura/EmpleadosAdminHttpService'
+import { MarcasAdminModel } from '@modulos/administrar-marcas/aplicacion/MarcasAdminModel'
+import { MarcasAdminHttpService } from '@modulos/administrar-marcas/infraestructura/MarcasAdminHttpService'
+import { CodigosDescuentoModel } from '@modulos/administrar-descuentos/aplicacion/CodigosDescuentoModel'
+import { CodigosDescuentoHttpService } from '@modulos/administrar-descuentos/infraestructura/CodigosDescuentoHttpService'
+import { ContenidoAdminModel } from '@modulos/administrar-contenido/aplicacion/ContenidoAdminModel'
+import { ContenidoAdminHttpService } from '@modulos/administrar-contenido/infraestructura/ContenidoAdminHttpService'
+import { ContenidoSitioModel } from '@modulos/contenido-sitio/aplicacion/ContenidoSitioModel'
+import { ContenidoSitioHttpGateway } from '@modulos/contenido-sitio/infraestructura/ContenidoSitioHttpGateway'
 import { CatalogoHttpGateway } from '@modulos/consultar-catalogo/infraestructura/CatalogoHttpGateway'
 import { AgregadoPendienteStorage } from '@modulos/consultar-catalogo/infraestructura/AgregadoPendienteStorage'
 import {
@@ -68,8 +80,20 @@ class Contenedor {
 
   public readonly pedidosAdminService = new PedidosAdminHttpService(this.http)
 
+  /** Contenido del inicio y textos del pie que el personal edita en «Contenido del sitio». */
+  public readonly contenidoSitio = new ContenidoSitioModel(new ContenidoSitioHttpGateway(this.http))
+
   /** Panel «Administrar tienda»: pendientes del Inicio y contador de la barra lateral. */
   public readonly modelosPanel: ModelosPanel = { resumen: new ResumenTiendaModel(new ResumenTiendaHttpGateway(this.http)) }
+
+  /** Secciones del panel: Clientes, Empleados (solo ADMIN), Marcas, Códigos de descuento y Contenido del sitio. */
+  public readonly modelosAdmin = {
+    clientes: new ClientesAdminModel(new ClientesAdminHttpService(this.http)),
+    empleados: new EmpleadosAdminModel(new EmpleadosAdminHttpService(this.http)),
+    marcas: new MarcasAdminModel(new MarcasAdminHttpService(this.http)),
+    codigos: new CodigosDescuentoModel(new CodigosDescuentoHttpService(this.http)),
+    contenido: new ContenidoAdminModel(new ContenidoAdminHttpService(this.http)),
+  } as const
 
   // Modelos
   public readonly pedidosAdminModel: PedidosAdminModel
@@ -101,6 +125,7 @@ class Contenedor {
         reiniciarModelosVenta(this.modelosVenta)
         reiniciarModelosPerfil(this.modelosPerfil)
         this.modelosPanel.resumen.reiniciar()
+        Object.values(this.modelosAdmin).forEach((modelo) => modelo.reiniciar())
       }
     })
 
@@ -113,7 +138,10 @@ class Contenedor {
       // La primera verificación no invalida: el backend ya respondió con la cookie de la sesión.
       const habiaCuenta = cuentaAnterior !== null
       cuentaAnterior = cuenta
-      if (habiaCuenta) invalidarModelosCatalogo(this.modelosCatalogo)
+      if (habiaCuenta) {
+        invalidarModelosCatalogo(this.modelosCatalogo)
+        this.contenidoSitio.invalidar()
+      }
     })
   }
 

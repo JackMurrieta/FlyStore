@@ -4,7 +4,7 @@ import { migasDe, seccionDe, seccionesPara } from './secciones'
 describe('Secciones del panel «Administrar tienda»', () => {
   it('Empleados y Configuración son solo del administrador; el cliente no ve nada', () => {
     const empleado = seccionesPara('EMPLEADO').map(s => s.clave)
-    expect(empleado).toEqual(['inicio', 'pedidos', 'catalogo', 'inventario', 'codigos', 'clientes', 'reportes'])
+    expect(empleado).toEqual(['inicio', 'pedidos', 'catalogo', 'marcas', 'inventario', 'codigos', 'clientes', 'contenido', 'reportes'])
     expect(seccionesPara('ADMIN').map(s => s.clave)).toEqual(expect.arrayContaining(['empleados', 'configuracion']))
     expect(seccionesPara('CLIENTE')).toEqual([])
     expect(seccionesPara(null)).toEqual([])

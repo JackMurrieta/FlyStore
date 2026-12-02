@@ -66,7 +66,11 @@ export const RUTAS_CUENTA = {
   administrarTienda: '/admin',
 } as const
 
-/** Enlace wa.me con un mensaje inicial; null si la tienda aún no configura su número. */
-export function enlaceWhatsapp(mensaje = 'Hola, tengo una duda sobre FlyStore'): string | null {
-  return MARCA.telefonoWhatsapp ? `https://wa.me/${MARCA.telefonoWhatsapp}?text=${encodeURIComponent(mensaje)}` : null
+/**
+ * Enlace wa.me con un mensaje inicial; null si no hay número. El número lo edita el personal en
+ * «Contenido del sitio» (contacto.whatsapp); sin él se usa el de MARCA.
+ */
+export function enlaceWhatsapp(mensaje = 'Hola, tengo una duda sobre FlyStore', numero: string = MARCA.telefonoWhatsapp): string | null {
+  const digitos = numero.replace(/\D/g, '')
+  return digitos ? `https://wa.me/${digitos}?text=${encodeURIComponent(mensaje)}` : null
 }

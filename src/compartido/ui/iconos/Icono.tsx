@@ -71,6 +71,11 @@ import {
   BadgePercent,
   BriefcaseBusiness,
   ExternalLink,
+  Award,
+  ArrowUp,
+  ArrowDown,
+  UserPlus,
+  LayoutTemplate,
 } from 'lucide-react'
 
 /**
@@ -208,6 +213,11 @@ export type NombreIcono =
   | 'percent'
   | 'briefcase'
   | 'external'
+  | 'award'
+  | 'arrow-up'
+  | 'arrow-down'
+  | 'user-plus'
+  | 'layout'
 
 export interface IconoProps {
   readonly nombre: NombreIcono
@@ -285,6 +295,11 @@ const ICONOS_MAP = {
   percent: BadgePercent,
   briefcase: BriefcaseBusiness,
   external: ExternalLink,
+  award: Award,
+  'arrow-up': ArrowUp,
+  'arrow-down': ArrowDown,
+  'user-plus': UserPlus,
+  layout: LayoutTemplate,
 } as const
 
 /**

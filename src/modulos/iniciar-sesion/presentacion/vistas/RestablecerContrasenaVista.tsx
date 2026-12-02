@@ -1,11 +1,13 @@
 /**
  * /restablecer-contrasena · Nueva contraseña después de abrir el enlace del correo.
  * Requiere la sesión que abre ese enlace (ver /auth/confirmar); el backend acepta el cambio
- * solo si la sesión viene de un enlace de recuperación reciente.
+ * solo si la sesión viene de un enlace de recuperación o de invitación reciente.
+ * Con ?invitacion=1 es el empleado invitado que crea su primera contraseña.
  */
 
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useSesion } from '@compartido/sesion'
 import { contenedor } from '@app/contenedor'
 import { Aviso, Boton, Campo, Texto } from '@compartido/ui'
 import { useRestablecerContrasena } from '../hooks/useCuentaPorCorreo'
@@ -15,6 +17,10 @@ export default function RestablecerContrasenaVista() {
   const [nueva, setNueva] = useState('')
   const [confirmacion, setConfirmacion] = useState('')
   const navegar = useNavigate()
+  const [parametros] = useSearchParams()
+  const { tieneRol } = useSesion()
+  const invitacion = parametros.get('invitacion') === '1'
+  const personal = tieneRol(['ADMIN', 'EMPLEADO'])
   const { guardando, errores, error, listo, guardar } = useRestablecerContrasena(contenedor.autenticacionService)
 
   const alGuardar = (evento: FormEvent<HTMLFormElement>) => {
@@ -29,14 +35,20 @@ export default function RestablecerContrasenaVista() {
           <img src="/flyBlanco.svg" alt="" className={styles.logoImagen} />
         </Link>
         <header className={styles.encabezado}>
-          <Texto variante="h2" como="h1">Crea tu nueva contraseña</Texto>
-          <Texto variante="cuerpo" tono="secundario">Usa al menos 8 caracteres, con letras y números.</Texto>
+          <Texto variante="h2" como="h1">{invitacion ? 'Crea tu contraseña' : 'Crea tu nueva contraseña'}</Texto>
+          <Texto variante="cuerpo" tono="secundario">
+            {invitacion ? 'Con ella entrarás al panel de FlyStore. ' : ''}Usa al menos 8 caracteres, con letras y números.
+          </Texto>
         </header>
 
         {listo ? (
           <div className={styles.formulario}>
-            <Aviso tono="exito" titulo="Contraseña actualizada">Ya puedes usar tu nueva contraseña para iniciar sesión.</Aviso>
-            <Boton variante="primario" anchoCompleto onClick={() => navegar('/')}>Seguir comprando</Boton>
+            <Aviso tono="exito" titulo={invitacion ? 'Contraseña creada' : 'Contraseña actualizada'}>
+              {invitacion ? 'Tu cuenta está lista. La próxima vez entra con tu correo y esta contraseña.' : 'Ya puedes usar tu nueva contraseña para iniciar sesión.'}
+            </Aviso>
+            {personal
+              ? <Boton variante="primario" anchoCompleto onClick={() => navegar('/admin')}>Ir al panel</Boton>
+              : <Boton variante="primario" anchoCompleto onClick={() => navegar('/')}>Seguir comprando</Boton>}
             <Boton variante="secundario" anchoCompleto onClick={() => navegar('/perfil/seguridad')}>Ir a mi perfil</Boton>
           </div>
         ) : (
@@ -51,7 +63,7 @@ export default function RestablecerContrasenaVista() {
               autoComplete="new-password" error={errores.nueva} ayuda="Mínimo 8 caracteres, con letras y números" />
             <Campo etiqueta="Confirma tu nueva contraseña" type="password" value={confirmacion}
               onChange={(e) => setConfirmacion(e.target.value)} autoComplete="new-password" error={errores.confirmacion} />
-            <Boton type="submit" variante="primario" anchoCompleto cargando={guardando}>Guardar contraseña</Boton>
+            <Boton type="submit" variante="primario" anchoCompleto cargando={guardando}>{invitacion ? 'Crear contraseña' : 'Guardar contraseña'}</Boton>
           </form>
         )}
       </div>

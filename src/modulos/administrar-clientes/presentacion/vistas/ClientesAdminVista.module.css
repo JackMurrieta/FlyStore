@@ -1,0 +1,20 @@
+.datos { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.datos div { display: grid; gap: 2px; min-width: 0; }
+.datos dt { color: var(--fly-texto-2); font: 500 11px/16px 'Inter', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.datos dd { margin: 0; overflow-wrap: anywhere; font: 400 14px/20px 'Inter', sans-serif; }
+.subtitulo { margin: 4px 0 10px; font: 500 16px/22px 'Oswald', sans-serif; letter-spacing: .6px; text-transform: uppercase; }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lista li {
+  display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--fly-radio-tarjeta);
+  border: 1px solid var(--fly-borde); background: var(--fly-superficie); font: 400 13px/18px 'Inter', sans-serif;
+}
+.lista small { color: var(--fly-texto-2); }
+.nombreDireccion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.enlace { color: var(--fly-texto); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.enlace:focus-visible { outline: none; box-shadow: var(--fly-foco); border-radius: 4px; }
+.cliente { display: grid; gap: 2px; min-width: 0; text-align: left; border: 0; padding: 0; background: none; color: inherit; cursor: pointer; font: inherit; }
+.cliente strong { font-weight: 600; }
+.cliente small { color: var(--fly-texto-2); font-size: 12px; }
+.cliente:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.cliente:focus-visible { outline: none; box-shadow: var(--fly-foco); border-radius: 4px; }
+@media (max-width: 640px) { .datos { grid-template-columns: 1fr; } }

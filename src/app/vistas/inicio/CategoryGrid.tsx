@@ -12,16 +12,27 @@ import styles from './CategoryGrid.module.css'
 const ORDEN = ['caps', 'essence', 'shoes', 'clothes'] as const
 const categorias = ORDEN.map((clave) => CATEGORIAS.find((c) => c.clave === clave)!)
 
-export function CategoryGrid() {
+export interface CategoryGridProps {
+  /** Los edita el personal en «Contenido del sitio»; vacío = no se muestra, null = aún no llegan. */
+  readonly titulo: string | null
+  readonly subtitulo: string | null
+}
+
+export function CategoryGrid({ titulo, subtitulo }: CategoryGridProps) {
+  const cargando = titulo === null && subtitulo === null
   return (
     <section className={styles.section}>
       {/* Título de sección */}
-      <div data-fly-editorial className={styles.header}>
-        <Texto variante="h2">Nuestras líneas de producto</Texto>
-        <Texto variante="cuerpo" tono="secundario">
-          Explora nuestras categorías
-        </Texto>
-      </div>
+      {(cargando || titulo || subtitulo) && (
+        <div data-fly-editorial className={styles.header} style={cargando ? { visibility: 'hidden' } : undefined}>
+          {(cargando || titulo) && <Texto variante="h2">{titulo || 'Nuestras líneas de producto'}</Texto>}
+          {(cargando || subtitulo) && (
+            <Texto variante="cuerpo" tono="secundario">
+              {subtitulo || 'Explora nuestras categorías'}
+            </Texto>
+          )}
+        </div>
+      )}
 
       {/* Grid de categorías */}
       <div className={styles.grid}>
