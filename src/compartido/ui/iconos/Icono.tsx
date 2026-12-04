@@ -52,6 +52,7 @@ import {
   Lock,
   Banknote,
   Building2,
+  Layers,
   Calendar,
   MoreHorizontal,
   Archive,
@@ -194,6 +195,7 @@ export type NombreIcono =
   | 'lock'
   | 'cash'
   | 'bank'
+  | 'layers'
   | 'calendar'
   | 'more'
   | 'archive'
@@ -276,6 +278,7 @@ const ICONOS_MAP = {
   lock: Lock,
   cash: Banknote,
   bank: Building2,
+  layers: Layers,
   calendar: Calendar,
   more: MoreHorizontal,
   archive: Archive,

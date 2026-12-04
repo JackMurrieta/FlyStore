@@ -1,0 +1,2 @@
+/* Un bloque por línea: cabecera con «Agregar» y la tabla de sus subcategorías. */
+.linea { display: grid; gap: 12px; }

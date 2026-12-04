@@ -38,6 +38,8 @@ const ProximamenteView = lazy(() => import('@modulos/administrar-tienda').then(m
 const ClientesAdminVista = lazy(() => import('@modulos/administrar-clientes').then(m => ({ default: m.ClientesAdminVista })))
 const EmpleadosAdminVista = lazy(() => import('@modulos/administrar-empleados').then(m => ({ default: m.EmpleadosAdminVista })))
 const MarcasAdminVista = lazy(() => import('@modulos/administrar-marcas').then(m => ({ default: m.MarcasAdminVista })))
+const SubcategoriasAdminVista = lazy(() => import('@modulos/administrar-subcategorias').then(m => ({ default: m.SubcategoriasAdminVista })))
+const ConfiguracionVista = lazy(() => import('@modulos/configuracion-tienda').then(m => ({ default: m.ConfiguracionVista })))
 const CodigosDescuentoVista = lazy(() => import('@modulos/administrar-descuentos').then(m => ({ default: m.CodigosDescuentoVista })))
 const ContenidoAdminVista = lazy(() => import('@modulos/administrar-contenido').then(m => ({ default: m.ContenidoAdminVista })))
 // CU-03 Administrar catálogo (dentro del panel)
@@ -118,7 +120,7 @@ export function Rutas() {
         <Route path="/terminos" element={<TerminosVista />} />
         <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentesVista />} />
 
-        {/* Panel «Administrar tienda» (solo personal): pedidos, catálogo, marcas, códigos, clientes, contenido, empleados y secciones «Pronto» */}
+        {/* Panel «Administrar tienda» (solo personal): pedidos, catálogo, marcas, subcategorías, códigos, clientes, contenido, empleados, configuración y secciones «Pronto» */}
         <Route
           path="/admin"
           element={
@@ -135,16 +137,17 @@ export function Rutas() {
           <Route path="catalogo" element={<CatalogoAdminVista />} />
           <Route path="catalogo/nuevo" element={<ProductoFormularioVista />} />
           <Route path="catalogo/:idProducto/editar" element={<ProductoFormularioVista />} />
-          {/* Marcas, códigos de descuento, clientes, contenido del sitio y empleados (solo ADMIN) */}
+          {/* Marcas, subcategorías, códigos de descuento, clientes, contenido del sitio; empleados y configuración (solo ADMIN) */}
           <Route path="marcas" element={<MarcasAdminVista />} />
+          <Route path="subcategorias" element={<SubcategoriasAdminVista />} />
           <Route path="codigos-descuento" element={<CodigosDescuentoVista />} />
           <Route path="clientes" element={<ClientesAdminVista />} />
           <Route path="contenido" element={<ContenidoAdminVista />} />
           <Route path="empleados" element={<EmpleadosAdminVista />} />
+          <Route path="configuracion" element={<ConfiguracionVista />} />
           {/* Secciones sin backend todavía */}
           <Route path="inventario" element={<ProximamenteView seccion="inventario" />} />
           <Route path="reportes" element={<ProximamenteView seccion="reportes" />} />
-          <Route path="configuracion" element={<ProximamenteView seccion="configuracion" />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
 

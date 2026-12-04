@@ -268,6 +268,21 @@ export const adminMarcas = {
   marca: (id: number) => `${ADMIN}/marcas/${id}`,
 } as const
 
+export const adminSubcategorias = {
+  /** GET → CategoriaSubcategoriasDTO[] (líneas con sus subcategorías) · POST → 201 SubcategoriaAdminDTO */
+  lista: () => `${ADMIN}/subcategorias`,
+  /** PUT → SubcategoriaAdminDTO (409 si cambia de línea con productos) · DELETE → 204 (409 si tiene productos) */
+  subcategoria: (id: number) => `${ADMIN}/subcategorias/${id}`,
+} as const
+
+/** Configuración (solo ADMIN). */
+export const adminConfiguracion = {
+  /** GET → CuentaBancariaAdminDTO[] · POST → 201 CuentaBancariaAdminDTO (409 si la CLABE ya existe) */
+  cuentasBancarias: () => `${ADMIN}/configuracion/cuentas-bancarias`,
+  /** PUT → CuentaBancariaAdminDTO (activa = true desactiva las demás) · DELETE → 204 */
+  cuentaBancaria: (id: number) => `${ADMIN}/configuracion/cuentas-bancarias/${id}`,
+} as const
+
 export const adminCodigosDescuento = {
   /** GET → CodigoDescuentoAdminDTO[] · POST GuardarCodigoDescuentoPeticionDTO → 201 */
   lista: () => `${ADMIN}/codigos-descuento`,

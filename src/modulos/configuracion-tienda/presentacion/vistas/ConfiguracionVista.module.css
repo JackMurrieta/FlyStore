@@ -1,0 +1,3 @@
+/* Un bloque por tema de configuración: cuentas bancarias y (pronto) costos de envío. */
+.bloque { display: grid; gap: 12px; }
+.bloque h2 { display: flex; align-items: center; gap: 10px; }

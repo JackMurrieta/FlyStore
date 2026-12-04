@@ -31,6 +31,10 @@ import { EmpleadosAdminModel } from '@modulos/administrar-empleados/aplicacion/E
 import { EmpleadosAdminHttpService } from '@modulos/administrar-empleados/infraestructura/EmpleadosAdminHttpService'
 import { MarcasAdminModel } from '@modulos/administrar-marcas/aplicacion/MarcasAdminModel'
 import { MarcasAdminHttpService } from '@modulos/administrar-marcas/infraestructura/MarcasAdminHttpService'
+import { SubcategoriasAdminModel } from '@modulos/administrar-subcategorias/aplicacion/SubcategoriasAdminModel'
+import { SubcategoriasAdminHttpService } from '@modulos/administrar-subcategorias/infraestructura/SubcategoriasAdminHttpService'
+import { CuentasBancariasModel } from '@modulos/configuracion-tienda/aplicacion/CuentasBancariasModel'
+import { CuentasBancariasHttpService } from '@modulos/configuracion-tienda/infraestructura/CuentasBancariasHttpService'
 import { CodigosDescuentoModel } from '@modulos/administrar-descuentos/aplicacion/CodigosDescuentoModel'
 import { CodigosDescuentoHttpService } from '@modulos/administrar-descuentos/infraestructura/CodigosDescuentoHttpService'
 import { ContenidoAdminModel } from '@modulos/administrar-contenido/aplicacion/ContenidoAdminModel'
@@ -86,13 +90,15 @@ class Contenedor {
   /** Panel «Administrar tienda»: pendientes del Inicio y contador de la barra lateral. */
   public readonly modelosPanel: ModelosPanel = { resumen: new ResumenTiendaModel(new ResumenTiendaHttpGateway(this.http)) }
 
-  /** Secciones del panel: Clientes, Empleados (solo ADMIN), Marcas, Códigos de descuento y Contenido del sitio. */
+  /** Secciones del panel: Clientes, Empleados y Configuración (solo ADMIN), Marcas, Subcategorías, Códigos y Contenido del sitio. */
   public readonly modelosAdmin = {
     clientes: new ClientesAdminModel(new ClientesAdminHttpService(this.http)),
     empleados: new EmpleadosAdminModel(new EmpleadosAdminHttpService(this.http)),
     marcas: new MarcasAdminModel(new MarcasAdminHttpService(this.http)),
+    subcategorias: new SubcategoriasAdminModel(new SubcategoriasAdminHttpService(this.http)),
     codigos: new CodigosDescuentoModel(new CodigosDescuentoHttpService(this.http)),
     contenido: new ContenidoAdminModel(new ContenidoAdminHttpService(this.http)),
+    cuentasBancarias: new CuentasBancariasModel(new CuentasBancariasHttpService(this.http)),
   } as const
 
   // Modelos

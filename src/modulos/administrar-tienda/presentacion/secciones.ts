@@ -9,7 +9,7 @@ import type { RolTs } from '@compartido/sesion'
 export const RUTA_PANEL = '/admin'
 
 export type ClaveSeccion =
-  | 'inicio' | 'pedidos' | 'catalogo' | 'marcas' | 'inventario' | 'codigos'
+  | 'inicio' | 'pedidos' | 'catalogo' | 'marcas' | 'subcategorias' | 'inventario' | 'codigos'
   | 'clientes' | 'contenido' | 'empleados' | 'reportes' | 'configuracion'
 
 export interface SeccionPanel {
@@ -35,6 +35,8 @@ export const SECCIONES_PANEL: readonly SeccionPanel[] = [
     descripcion: 'Productos, variantes, fotos por color y precios.' },
   { clave: 'marcas', etiqueta: 'Marcas', ruta: `${RUTA_PANEL}/marcas`, icono: 'award', disponible: true, roles: PERSONAL,
     descripcion: 'Marcas del catálogo, su logo y si se ven en la tienda.' },
+  { clave: 'subcategorias', etiqueta: 'Subcategorías', ruta: `${RUTA_PANEL}/subcategorias`, icono: 'layers', disponible: true, roles: PERSONAL,
+    descripcion: 'Subcategorías de cada línea para ordenar y filtrar productos.' },
   { clave: 'inventario', etiqueta: 'Inventario', ruta: `${RUTA_PANEL}/inventario`, icono: 'package', disponible: false, roles: PERSONAL,
     descripcion: 'Existencias por variante en un solo lugar.',
     incluira: ['Existencias por color y talla', 'Entradas y ajustes de stock con motivo', 'Alertas de stock bajo'] },
@@ -49,9 +51,8 @@ export const SECCIONES_PANEL: readonly SeccionPanel[] = [
   { clave: 'reportes', etiqueta: 'Reportes', ruta: `${RUTA_PANEL}/reportes`, icono: 'chart', disponible: false, roles: PERSONAL,
     descripcion: 'Tableros de ventas.',
     incluira: ['Ventas por día, semana y mes', 'Ventas por línea y por marca', 'Productos más vendidos'] },
-  { clave: 'configuracion', etiqueta: 'Configuración', ruta: `${RUTA_PANEL}/configuracion`, icono: 'settings', disponible: false, roles: ['ADMIN'],
-    descripcion: 'Datos generales de la tienda.',
-    incluira: ['Cuenta bancaria para transferencias', 'Costos de envío'] },
+  { clave: 'configuracion', etiqueta: 'Configuración', ruta: `${RUTA_PANEL}/configuracion`, icono: 'settings', disponible: true, roles: ['ADMIN'],
+    descripcion: 'Cuentas bancarias para transferencias y datos generales de la tienda.' },
 ]
 
 export function seccionesPara(rol: RolTs | null | undefined): SeccionPanel[] {
