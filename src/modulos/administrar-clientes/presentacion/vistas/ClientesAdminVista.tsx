@@ -6,7 +6,7 @@
 import { useState, type FormEvent } from 'react'
 import { contenedor } from '@app/contenedor'
 import { Boton, Campo, Chip, Icono, Insignia } from '@compartido/ui'
-import { AvisosAdmin, PaginaAdmin, VacioAdmin } from '@compartido/ui/admin'
+import { AvisosAdmin, PaginaAdmin, RejillaTarjetas, TarjetaAdmin, VacioAdmin } from '@compartido/ui/admin'
 import admin from '@compartido/ui/admin/admin.module.css'
 import { ETIQUETA_TIPO_CLIENTE, TIPOS_CLIENTE, type EstadoCuentaFiltroTs } from '../../dominio/ClienteAdminTs'
 import { useClientesAdmin } from '../hooks/useClientesAdmin'
@@ -18,6 +18,11 @@ const ESTADOS: readonly { readonly valor: EstadoCuentaFiltroTs; readonly etiquet
   { valor: 'ACTIVO', etiqueta: 'Activas' },
   { valor: 'INACTIVO', etiqueta: 'Desactivadas' },
 ]
+
+/** «Ana Torres» → «AT». */
+function iniciales(nombre: string): string {
+  return nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'
+}
 
 export default function ClientesAdminVista() {
   const vm = useClientesAdmin(contenedor.modelosAdmin.clientes)
@@ -82,36 +87,23 @@ export default function ClientesAdminVista() {
           {vm.hayFiltros ? 'Ningún cliente coincide con la búsqueda.' : 'Aquí aparecerán quienes se registren en la tienda.'}
         </VacioAdmin>
       ) : (
-        <div className={admin.tablaContenedor}>
-          <table className={admin.tabla}>
-            <thead>
-              <tr><th>Cliente</th><th>Teléfono</th><th>Tipo</th><th>Pedidos</th><th>Registro</th><th>Cuenta</th>
-                <th><span className={admin.soloLectores}>Acciones</span></th></tr>
-            </thead>
-            <tbody>
-              {vm.clientes.map((cliente) => (
-                <tr key={cliente.id} className={cliente.activo ? '' : admin.inactiva}>
-                  <td>
-                    <button type="button" className={estilos.cliente} onClick={() => verCliente(cliente.id)}>
-                      <strong>{cliente.nombreCompleto}</strong>
-                      <small>{cliente.correo}</small>
-                    </button>
-                  </td>
-                  <td className={admin.numero}>{cliente.telefono ?? '—'}</td>
-                  <td>{ETIQUETA_TIPO_CLIENTE[cliente.tipo]}</td>
-                  <td className={admin.numero}>{cliente.pedidos}</td>
-                  <td className={admin.numero}>{formatearFecha(cliente.fechaRegistro)}</td>
-                  <td>{cliente.activo ? <Insignia tono="exito">Activa</Insignia> : <Insignia tono="error">Desactivada</Insignia>}</td>
-                  <td>
-                    <div className={admin.celdaAcciones}>
-                      <Boton variante="fantasma" icono={<Icono nombre="eye" tamano={16} />} onClick={() => verCliente(cliente.id)}>Ver</Boton>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <RejillaTarjetas etiqueta={`${vm.clientes.length} clientes en esta página`}>
+          {vm.clientes.map((cliente) => (
+            <TarjetaAdmin key={cliente.id} inactiva={!cliente.activo} titulo={cliente.nombreCompleto} subtitulo={cliente.correo}
+              media={<span className={estilos.iniciales}>{iniciales(cliente.nombreCompleto)}</span>}
+              insignias={cliente.activo ? <Insignia tono="exito">Activa</Insignia> : <Insignia tono="error">Desactivada</Insignia>}
+              datos={[
+                { etiqueta: 'Tipo', valor: ETIQUETA_TIPO_CLIENTE[cliente.tipo] },
+                { etiqueta: 'Pedidos', valor: cliente.pedidos },
+                { etiqueta: 'Teléfono', valor: cliente.telefono ?? '—' },
+                { etiqueta: 'Registro', valor: formatearFecha(cliente.fechaRegistro) },
+              ]}
+              acciones={
+                <Boton variante="fantasma" icono={<Icono nombre="eye" tamano={16} />} onClick={() => verCliente(cliente.id)}
+                  aria-label={`Ver a ${cliente.nombreCompleto}`}>Ver</Boton>
+              } />
+          ))}
+        </RejillaTarjetas>
       )}
 
       {vm.totalPaginas > 1 && vm.clientes.length > 0 && (

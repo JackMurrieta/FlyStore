@@ -4,7 +4,8 @@
 
 import type { ProductoReferenciaTs } from '@compartido/tipos/ProductoReferenciaTs'
 import type {
-  BannerTs, BorradorBannerTs, BorradorSeccionTs, CambiosSeccionTs, ClaveTextoTs, SeccionInicioAdminTs, TextosSitioTs, UbicacionBannerTs,
+  BannerTs, BorradorBannerTs, BorradorLineaTs, BorradorSeccionTs, CambiosSeccionTs, ClaveTextoTs, LineaAdminTs, SeccionInicioAdminTs,
+  TextosSitioTs, UbicacionBannerTs,
 } from '../ContenidoAdminTs'
 
 export interface IContenidoAdminService {
@@ -13,6 +14,9 @@ export interface IContenidoAdminService {
   editarBanner(id: number, borrador: BorradorBannerTs): Promise<BannerTs>
   eliminarBanner(id: number): Promise<void>
   ordenarBanners(ubicacion: UbicacionBannerTs, ids: readonly number[]): Promise<BannerTs[]>
+
+  listarLineas(): Promise<LineaAdminTs[]>
+  editarLinea(idCategoria: number, borrador: BorradorLineaTs): Promise<LineaAdminTs>
 
   listarSecciones(): Promise<SeccionInicioAdminTs[]>
   crearSeccion(borrador: BorradorSeccionTs): Promise<SeccionInicioAdminTs>

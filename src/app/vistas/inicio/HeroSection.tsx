@@ -2,7 +2,8 @@
  * Sección Hero de la página de inicio
  * Carrusel automático con navegación manual: flechas (aparecen con el hover), puntos,
  * pausa y deslizamiento con el dedo. Animaciones FLY Motion siempre activas.
- * Los slides (foto, título, subtítulo y botón) los edita el personal en «Contenido del sitio».
+ * Los slides (foto, foto de celular, título, subtítulo y botón) los edita el personal en «Contenido del sitio».
+ * En celular se usa la foto de celular o, si no hay, la foto completa con relleno desenfocado.
  */
 
 import { useState, useEffect, useRef } from 'react'
@@ -10,6 +11,7 @@ import { Link } from 'react-router-dom'
 import { Texto } from '@compartido/ui/Texto'
 import { Boton } from '@compartido/ui/Boton'
 import { FlechasCarrusel } from '@compartido/ui/FlechasCarrusel'
+import { ImagenAdaptable } from '@compartido/ui/ImagenAdaptable'
 import { esEnlaceExterno, type SlideTs } from '@modulos/contenido-sitio'
 import styles from './HeroSection.module.css'
 
@@ -87,11 +89,12 @@ export function HeroSection({ slides, cargando = false }: HeroSectionProps) {
             className={`${styles.slide} ${
               indice === indiceActual ? styles.slideActivo : ''
             }`}
-            style={{ backgroundImage: `url(${JSON.stringify(s.imagenUrl)})` }}
             role="img"
             aria-label={s.titulo || `Imagen ${indice + 1} de ${total}`}
             aria-hidden={indice !== indiceActual}
-          />
+          >
+            <ImagenAdaptable src={s.imagenUrl} srcMovil={s.imagenMovilUrl} />
+          </div>
         ))}
       </div>
 

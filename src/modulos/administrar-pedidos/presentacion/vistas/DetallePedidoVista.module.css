@@ -146,3 +146,15 @@
   }
 }
 .piezasCombo { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; color: var(--fly-texto-2); font: 400 12px/16px 'Inter', sans-serif; }
+
+/* Productos del pedido como lista (sin scroll horizontal) */
+.lineas { list-style: none; margin: 0; padding: 0; display: grid; }
+.linea {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--fly-borde);
+}
+.linea:last-child { border-bottom: 0; }
+.lineaTexto { display: grid; gap: 2px; min-width: 0; }
+.lineaTexto strong { font: 600 14px/20px 'Inter', sans-serif; overflow-wrap: anywhere; }
+.lineaDatos { color: var(--fly-texto-2); font: 400 13px/18px 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+.lineaSubtotal { font: 600 14px/20px 'Inter', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }

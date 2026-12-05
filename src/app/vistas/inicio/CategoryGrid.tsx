@@ -5,6 +5,7 @@
 
 import { Texto } from '@compartido/ui/Texto'
 import { CATEGORIAS } from '@compartido/config/marca'
+import type { LineaInicioTs } from '@modulos/contenido-sitio'
 import { CategoryCard } from './CategoryCard'
 import styles from './CategoryGrid.module.css'
 
@@ -16,9 +17,11 @@ export interface CategoryGridProps {
   /** Los edita el personal en «Contenido del sitio»; vacío = no se muestra, null = aún no llegan. */
   readonly titulo: string | null
   readonly subtitulo: string | null
+  /** Imagen, foto de celular, título y descripción de cada tarjeta; lo vacío usa lo de siempre. */
+  readonly lineas?: readonly LineaInicioTs[]
 }
 
-export function CategoryGrid({ titulo, subtitulo }: CategoryGridProps) {
+export function CategoryGrid({ titulo, subtitulo, lineas = [] }: CategoryGridProps) {
   const cargando = titulo === null && subtitulo === null
   return (
     <section className={styles.section}>
@@ -36,14 +39,19 @@ export function CategoryGrid({ titulo, subtitulo }: CategoryGridProps) {
 
       {/* Grid de categorías */}
       <div className={styles.grid}>
-        {categorias.map((categoria) => (
-          <CategoryCard
-            key={categoria.clave}
-            nombre={categoria.titulo}
-            ruta={categoria.ruta}
-            imagen={categoria.imagen}
-          />
-        ))}
+        {categorias.map((categoria) => {
+          const linea = lineas.find((l) => l.clave === categoria.clave)
+          return (
+            <CategoryCard
+              key={categoria.clave}
+              nombre={linea?.titulo || categoria.titulo}
+              descripcion={linea?.descripcion ?? ''}
+              ruta={categoria.ruta}
+              imagen={linea?.imagenUrl || categoria.imagen}
+              imagenMovil={linea?.imagenMovilUrl ?? ''}
+            />
+          )
+        })}
       </div>
     </section>
   )

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { SesionProvider } from '@compartido/sesion'
@@ -89,7 +89,7 @@ describe('Catálogo real dentro del panel',()=>{
   const backend=api();const user=abrir();await formulario(user)
   await user.click(screen.getAllByRole('button',{name:'Guardar'})[0]!)
   await screen.findByRole('heading',{name:'Catálogo'})
-  expect(await screen.findByRole('cell',{name:/Gorra nueva/})).toBeInTheDocument()
+  expect(await screen.findByRole('heading',{name:/Gorra nueva/})).toBeInTheDocument()
   expect(screen.getByText('El producto se guardó como borrador correctamente.')).toBeInTheDocument()
   expect(backend.altas).toHaveLength(1)
   expect(backend.altas[0]).toMatchObject({idCategoria:'9223372036854775807',variantes:[{talla:'M',color:'Rojo',stock:7}],
@@ -115,7 +115,7 @@ describe('Catálogo real dentro del panel',()=>{
   await user.click(screen.getAllByRole('button',{name:'Guardar'})[0]!)
   await waitFor(()=>expect(backend.altas).toHaveLength(1))
   expect(screen.getAllByRole('button',{name:/Guardar/})[0]).toBeDisabled()
-  backend.terminar();await screen.findByRole('cell',{name:/Gorra nueva/});expect(backend.altas).toHaveLength(1)
+  backend.terminar();await screen.findByRole('heading',{name:/Gorra nueva/});expect(backend.altas).toHaveLength(1)
  })
  it('sin colores en el catálogo no deja elegir color',async()=>{
   api(201,[]);const user=abrir()
@@ -181,12 +181,12 @@ describe('Catálogo real dentro del panel',()=>{
    return paginaJson([{idProducto:'7',clave:'STOCK-BAJO',nombre:'Gorra de stock bajo',img:'',categoria:'Gorras',subcategoria:'Clásicas',marca:'FLY',estado:'STOCK_BAJO',variantes:[{talla:'M',color:'Rojo',stock:1}],preciosProducto:['BASE','EMPRENDEDOR','MAYOREO','DISTRIBUIDOR','SOCIO_COMERCIAL'].map((tipoPrecio,i)=>({tipoPrecio,precio:100-i*10,minPiezas:i+1}))}])
   }))
   const user=abrir()
-  await screen.findByRole('cell',{name:/Stock bajo/})
+  expect(within(await screen.findByRole('list',{name:/Productos del catálogo/})).getByText('Stock bajo')).toBeInTheDocument()
   await screen.findByRole('option',{name:'FLY'})
   expect(screen.queryByText('No se pudo cargar el catálogo')).not.toBeInTheDocument()
   await user.selectOptions(screen.getByRole('combobox',{name:'Estado'}),'STOCK_BAJO')
   await user.click(screen.getByRole('button',{name:'Buscar'}))
   await waitFor(()=>expect(consultas).toContain('/api/productos/buscar?estado=STOCK_BAJO&pagina=0&tamano=7'))
-  expect(screen.getByRole('cell',{name:/Stock bajo/})).toBeInTheDocument()
+  expect(within(screen.getByRole('list',{name:/Productos del catálogo/})).getByText('Stock bajo')).toBeInTheDocument()
  })
 })

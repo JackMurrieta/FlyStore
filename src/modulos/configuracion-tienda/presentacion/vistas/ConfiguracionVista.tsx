@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { contenedor } from '@app/contenedor'
 import { Boton, Dialogo, Icono, Insignia } from '@compartido/ui'
-import { AvisosAdmin, PaginaAdmin, VacioAdmin } from '@compartido/ui/admin'
+import { AvisosAdmin, PaginaAdmin, RejillaTarjetas, TarjetaAdmin, VacioAdmin } from '@compartido/ui/admin'
 import admin from '@compartido/ui/admin/admin.module.css'
 import type { CuentaBancariaTs } from '../../dominio/CuentaBancariaTs'
 import { formatearClabe } from '../../dominio/ReglasCuentaBancaria'
@@ -55,48 +55,34 @@ export default function ConfiguracionVista() {
             Registra la cuenta donde recibes las transferencias para que el cliente pueda pagar así.
           </VacioAdmin>
         ) : (
-          <div className={admin.tablaContenedor}>
-            <table className={admin.tabla}>
-              <caption className={admin.soloLectores}>{vm.cuentas.length} cuentas bancarias</caption>
-              <thead>
-                <tr><th>Banco y titular</th><th>CLABE</th><th>Cuenta</th><th>Estado</th><th><span className={admin.soloLectores}>Acciones</span></th></tr>
-              </thead>
-              <tbody>
-                {vm.cuentas.map((cuenta) => (
-                  <tr key={cuenta.id} className={cuenta.activa ? '' : admin.inactiva}>
-                    <td>
-                      <div className={admin.celdaPrincipal}>
-                        <strong>{cuenta.banco}</strong>
-                        <small>{cuenta.titular}</small>
-                      </div>
-                    </td>
-                    <td className={admin.numero}>{formatearClabe(cuenta.clabe)}</td>
-                    <td className={admin.numero}>{cuenta.numeroCuenta}</td>
-                    <td>{cuenta.activa ? <Insignia tono="exito">Activa</Insignia> : <Insignia tono="neutro">Inactiva</Insignia>}</td>
-                    <td>
-                      <div className={admin.celdaAcciones}>
-                        {!cuenta.activa && (
-                          <Boton variante="fantasma" icono={<Icono nombre="check-circle" tamano={16} />} disabled={vm.guardando}
-                            aria-label={`Activar la cuenta de ${cuenta.banco}`} onClick={() => void vm.activar(cuenta)}>
-                            Activar
-                          </Boton>
-                        )}
-                        <Boton variante="fantasma" icono={<Icono nombre="pencil" tamano={16} />}
-                          aria-label={`Editar la cuenta de ${cuenta.banco}`} onClick={() => abrir(cuenta)}>
-                          Editar
-                        </Boton>
-                        <Boton variante="fantasma" icono={<Icono nombre="trash" tamano={16} />} disabled={vm.guardando}
-                          aria-label={`Eliminar la cuenta de ${cuenta.banco}`}
-                          onClick={() => { vm.limpiarAvisos(); setPorBorrar(cuenta) }}>
-                          Eliminar
-                        </Boton>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RejillaTarjetas etiqueta={`${vm.cuentas.length} cuentas bancarias`} anchoMinimo={320}>
+            {vm.cuentas.map((cuenta) => (
+              <TarjetaAdmin key={cuenta.id} inactiva={!cuenta.activa} titulo={cuenta.banco} subtitulo={cuenta.titular}
+                media={<Icono nombre="bank" tamano={22} />}
+                insignias={cuenta.activa ? <Insignia tono="exito">Activa</Insignia> : <Insignia tono="neutro">Inactiva</Insignia>}
+                datos={[
+                  { etiqueta: 'CLABE', valor: formatearClabe(cuenta.clabe), ancho: 'completo' },
+                  { etiqueta: 'Cuenta', valor: cuenta.numeroCuenta || '—', ancho: 'completo' },
+                ]}
+                acciones={<>
+                  {!cuenta.activa && (
+                    <Boton variante="fantasma" icono={<Icono nombre="check-circle" tamano={16} />} disabled={vm.guardando}
+                      aria-label={`Activar la cuenta de ${cuenta.banco}`} onClick={() => void vm.activar(cuenta)}>
+                      Activar
+                    </Boton>
+                  )}
+                  <Boton variante="fantasma" icono={<Icono nombre="pencil" tamano={16} />}
+                    aria-label={`Editar la cuenta de ${cuenta.banco}`} onClick={() => abrir(cuenta)}>
+                    Editar
+                  </Boton>
+                  <Boton variante="fantasma" icono={<Icono nombre="trash" tamano={16} />} disabled={vm.guardando}
+                    aria-label={`Eliminar la cuenta de ${cuenta.banco}`}
+                    onClick={() => { vm.limpiarAvisos(); setPorBorrar(cuenta) }}>
+                    Eliminar
+                  </Boton>
+                </>} />
+            ))}
+          </RejillaTarjetas>
         )}
       </section>
 

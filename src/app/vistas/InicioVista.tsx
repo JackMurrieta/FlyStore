@@ -16,7 +16,7 @@ import { FilaCombos } from '@modulos/combos/presentacion/componentes/FilaCombos'
 import styles from './InicioVista.module.css'
 
 export default function InicioVista() {
-  const { cargando, carrusel, promociones, filas, textos } = useContenidoInicio(contenedor.contenidoSitio)
+  const { cargando, carrusel, promociones, filas, textos, lineas } = useContenidoInicio(contenedor.contenidoSitio)
 
   return (
     <div className={styles.pagina}>
@@ -32,7 +32,7 @@ export default function InicioVista() {
 
         {/* Grid de líneas de producto (categorías) */}
         <div data-fly-section className={styles.seccion}>
-          <CategoryGrid titulo={textos?.lineasTitulo ?? null} subtitulo={textos?.lineasSubtitulo ?? null} />
+          <CategoryGrid titulo={textos?.lineasTitulo ?? null} subtitulo={textos?.lineasSubtitulo ?? null} lineas={lineas} />
         </div>
 
         {/* Filas de productos elegidos («Productos destacados» y las demás) */}

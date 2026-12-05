@@ -305,12 +305,16 @@ export const adminCodigosDescuento = {
 
 /** Contenido del sitio que edita el personal (carrusel, tarjetas promocionales, filas del inicio y textos). */
 export const adminContenido = {
-  /** GET ?ubicacion=CARRUSEL|PROMOCION → BannerDTO[] · POST multipart («banner» + «imagen») → 201 BannerDTO */
+  /** GET ?ubicacion=CARRUSEL|PROMOCION → BannerDTO[] · POST multipart («banner» + «imagen» + «imagen_movil») → 201 BannerDTO */
   banners: (ubicacion?: string) => `${ADMIN}/contenido/banners${ubicacion ? `?ubicacion=${encodeURIComponent(ubicacion)}` : ''}`,
   /** PUT multipart → BannerDTO · DELETE → 204 */
   banner: (id: number) => `${ADMIN}/contenido/banners/${id}`,
   /** PUT { ids } → BannerDTO[] en el nuevo orden */
   ordenBanners: (ubicacion: string) => `${ADMIN}/contenido/banners/orden?ubicacion=${encodeURIComponent(ubicacion)}`,
+  /** GET → LineaInicioDTO[] (tarjetas de las líneas del inicio) */
+  lineas: () => `${ADMIN}/contenido/lineas`,
+  /** PUT multipart («linea» + «imagen» + «imagen_movil» opcionales) → LineaInicioDTO */
+  linea: (idCategoria: number) => `${ADMIN}/contenido/lineas/${idCategoria}`,
   /** GET → SeccionInicioAdminDTO[] · POST GuardarSeccionInicioPeticionDTO → 201 */
   secciones: () => `${ADMIN}/contenido/secciones`,
   /** PUT → SeccionInicioAdminDTO · DELETE → 204 */

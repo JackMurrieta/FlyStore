@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { contenedor } from '@app/contenedor'
 import { Boton, Campo, Chip, Icono, Insignia } from '@compartido/ui'
-import { AvisosAdmin, PaginaAdmin, VacioAdmin } from '@compartido/ui/admin'
+import { AvisosAdmin, PaginaAdmin, RejillaTarjetas, TarjetaAdmin, VacioAdmin } from '@compartido/ui/admin'
 import admin from '@compartido/ui/admin/admin.module.css'
 import { ETIQUETA_VIGENCIA, type CodigoDescuentoTs, type FiltroVigenciaTs } from '../../dominio/CodigoDescuentoTs'
 import { textoUsos } from '../../dominio/ReglasCodigo'
@@ -61,47 +61,36 @@ export default function CodigosDescuentoVista() {
           Ningún código coincide con la búsqueda o el filtro.
         </VacioAdmin>
       ) : (
-        <div className={admin.tablaContenedor}>
-          <table className={admin.tabla}>
-            <thead>
-              <tr>
-                <th>Código</th><th>Descuento por pieza</th><th>Vigencia</th><th>Usos</th><th>Productos</th><th>Estado</th>
-                <th><span className={admin.soloLectores}>Acciones</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {vm.visibles.map((codigo) => (
-                <tr key={codigo.id} className={codigo.activo ? '' : admin.inactiva}>
-                  <td><strong>{codigo.codigo}</strong></td>
-                  <td className={admin.numero}>{formatearMonto(codigo.montoPorPieza)}</td>
-                  <td>
-                    <span className={admin.celdaPrincipal}>
-                      <span>{codigo.fechaInicio ? formatearDia(codigo.fechaInicio) : 'Desde siempre'}</span>
-                      <small>{codigo.fechaFin ? `hasta ${formatearDia(codigo.fechaFin)}` : 'Sin vencimiento'}</small>
-                    </span>
-                  </td>
-                  <td className={admin.numero}>{textoUsos(codigo)}</td>
-                  <td>
-                    <span className={admin.celdaPrincipal} title={codigo.productos.map((p) => p.nombre).join(', ')}>
-                      <span>{codigo.productos.length} {codigo.productos.length === 1 ? 'producto' : 'productos'}</span>
-                      {codigo.productos[0] && <small>{codigo.productos[0].nombre}{codigo.productos.length > 1 ? '…' : ''}</small>}
-                    </span>
-                  </td>
-                  <td><Insignia tono={TONO_VIGENCIA[codigo.vigencia]}>{ETIQUETA_VIGENCIA[codigo.vigencia]}</Insignia></td>
-                  <td>
-                    <div className={admin.celdaAcciones}>
-                      <Boton variante="fantasma" icono={<Icono nombre="pencil" tamano={16} />} onClick={() => abrir(codigo)}>Editar</Boton>
-                      <Boton variante="fantasma" icono={<Icono nombre={codigo.activo ? 'ban' : 'check'} tamano={16} />}
-                        disabled={vm.guardando} onClick={() => void vm.cambiarEstado(codigo, !codigo.activo)}>
-                        {codigo.activo ? 'Desactivar' : 'Activar'}
-                      </Boton>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <RejillaTarjetas etiqueta={`${vm.visibles.length} códigos de descuento`}>
+          {vm.visibles.map((codigo) => (
+            <TarjetaAdmin key={codigo.id} inactiva={!codigo.activo} titulo={codigo.codigo}
+              subtitulo={`${formatearMonto(codigo.montoPorPieza)} de descuento por pieza`}
+              media={<Icono nombre="percent" tamano={22} />}
+              insignias={<Insignia tono={TONO_VIGENCIA[codigo.vigencia]}>{ETIQUETA_VIGENCIA[codigo.vigencia]}</Insignia>}
+              datos={[
+                { etiqueta: 'Desde', valor: codigo.fechaInicio ? formatearDia(codigo.fechaInicio) : 'Siempre' },
+                { etiqueta: 'Hasta', valor: codigo.fechaFin ? formatearDia(codigo.fechaFin) : 'Sin vencimiento' },
+                { etiqueta: 'Usos', valor: textoUsos(codigo) },
+                {
+                  etiqueta: 'Productos',
+                  valor: <span title={codigo.productos.map((p) => p.nombre).join(', ')}>
+                    {codigo.productos.length} {codigo.productos.length === 1 ? 'producto' : 'productos'}
+                  </span>,
+                },
+                codigo.productos.length > 0 && {
+                  etiqueta: 'Aplica a', ancho: 'completo',
+                  valor: codigo.productos.slice(0, 3).map((p) => p.nombre).join(', ') + (codigo.productos.length > 3 ? '…' : ''),
+                },
+              ]}
+              acciones={<>
+                <Boton variante="fantasma" icono={<Icono nombre="pencil" tamano={16} />} onClick={() => abrir(codigo)}>Editar</Boton>
+                <Boton variante="fantasma" icono={<Icono nombre={codigo.activo ? 'ban' : 'check'} tamano={16} />}
+                  disabled={vm.guardando} onClick={() => void vm.cambiarEstado(codigo, !codigo.activo)}>
+                  {codigo.activo ? 'Desactivar' : 'Activar'}
+                </Boton>
+              </>} />
+          ))}
+        </RejillaTarjetas>
       )}
 
       {edicion && (

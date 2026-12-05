@@ -20,13 +20,10 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
-/* Fondo de categoría (placeholder) */
+/* Fondo de categoría (ImagenAdaptable) */
 .imagenCategoria {
   position: absolute;
   inset: 0;
-  background-color: var(--fly-superficie);
-  background-size: cover;
-  background-position: center;
 }
 
 /* Overlay con gradiente */
@@ -59,6 +56,15 @@
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 1px;
+  overflow-wrap: anywhere;
+}
+
+.descripcion {
+  margin: var(--fly-espacio-2) 0 0;
+  max-width: 32ch;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--fly-texto-2);
 }
 
 /* Responsive */
@@ -68,9 +74,23 @@
   }
 }
 
+@media (max-width: 767.98px) {
+  .card {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    min-height: 260px;
+  }
+}
+
 @media (max-width: 480px) {
   .card {
-    height: 320px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+  }
+
+  .descripcion {
+    font-size: 13px;
   }
 
   .info {

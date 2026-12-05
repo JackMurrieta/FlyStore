@@ -25,5 +25,7 @@ export function useContenidoInicio(model: ContenidoSitioModel) {
     promociones: inicio?.promociones ?? [],
     filas: inicio?.filas ?? [],
     textos: inicio?.textos ?? (fallo ? TEXTOS_PREDETERMINADOS : null),
+    /** Lo que el personal configuró de las tarjetas de las líneas; vacío = las de siempre. */
+    lineas: inicio?.lineas ?? [],
   }
 }

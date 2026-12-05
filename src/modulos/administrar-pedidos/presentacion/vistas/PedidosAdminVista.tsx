@@ -14,6 +14,7 @@ import { Chip } from '@compartido/ui/Chip'
 import { Aviso } from '@compartido/ui/Aviso'
 import { Insignia } from '@compartido/ui/Insignia'
 import { Icono } from '@compartido/ui/iconos/Icono'
+import { RejillaTarjetas, TarjetaAdmin } from '@compartido/ui/admin'
 import { usePedidosAdmin } from '../hooks/usePedidosAdmin'
 import { ESTADOS_PEDIDO, ETIQUETA_ESTADO, type EstadoPedidoTs } from '../../dominio/EstadoPedidoTs'
 import { METODOS_PAGO, ETIQUETA_METODO_PAGO, type MetodoPagoTs } from '../../dominio/MetodoPagoTs'
@@ -200,70 +201,34 @@ export default function PedidosAdminVista() {
             )}
           </div>
         ) : (
-          <div className={styles.tablaContenedor}>
-            <table className={styles.tabla}>
-              <thead>
-                <tr>
-                  <th>Folio</th>
-                  <th>Fecha</th>
-                  <th>Cliente</th>
-                  <th>Total</th>
-                  <th>Método</th>
-                  <th>Estado</th>
-                  <th>Límite</th>
-                  <th>
-                    <span className={styles.oculto}>Acciones</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {pedidos.map((pedido) => (
-                  <tr key={pedido.folio} className={styles.fila}>
-                    <td>
-                      <Texto variante="etiqueta-fuerte">{pedido.folio}</Texto>
-                    </td>
-                    <td>{formatearFecha(pedido.fechaCreacion)}</td>
-                    <td>
-                      <div className={styles.cliente}>
-                        <span>{pedido.clienteNombre}</span>
-                        {pedido.clienteTelefono && (
-                          <Texto variante="mini" tono="secundario">
-                            {pedido.clienteTelefono}
-                          </Texto>
-                        )}
-                      </div>
-                    </td>
-                    <td>{formatearMoneda(pedido.total)}</td>
-                    <td>{ETIQUETA_METODO_PAGO[pedido.metodoPago]}</td>
-                    <td>
-                      <Insignia tono={tonoEstado(pedido.estado)}>{ETIQUETA_ESTADO[pedido.estado]}</Insignia>
-                    </td>
-                    <td>{formatearFecha(pedido.fechaLimite)}</td>
-                    <td>
-                      <div className={styles.acciones}>
-                        {pedido.estado === 'APARTADO_PENDIENTE_PAGO' && (
-                          <Boton
-                            variante="secundario"
-                            icono={<Icono nombre="cash" tamano={16} />}
-                            onClick={() => setPedidoPago(pedido)}
-                          >
-                            Registrar pago
-                          </Boton>
-                        )}
-                        <Boton
-                          variante="fantasma"
-                          icono={<Icono nombre="eye" tamano={16} />}
-                          onClick={() => irADetalle(pedido.folio)}
-                        >
-                          Ver detalle
-                        </Boton>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RejillaTarjetas etiqueta={`${pedidos.length} pedidos en esta página`}>
+            {pedidos.map((pedido) => (
+              <TarjetaAdmin key={pedido.folio} titulo={pedido.folio} subtitulo={formatearFecha(pedido.fechaCreacion)}
+                media={<Icono nombre="package" tamano={22} />}
+                insignias={<Insignia tono={tonoEstado(pedido.estado)}>{ETIQUETA_ESTADO[pedido.estado]}</Insignia>}
+                datos={[
+                  {
+                    etiqueta: 'Cliente', ancho: 'completo',
+                    valor: <>{pedido.clienteNombre}{pedido.clienteTelefono && <> · <span className={styles.telefono}>{pedido.clienteTelefono}</span></>}</>,
+                  },
+                  { etiqueta: 'Total', valor: <strong>{formatearMoneda(pedido.total)}</strong> },
+                  { etiqueta: 'Método', valor: ETIQUETA_METODO_PAGO[pedido.metodoPago] },
+                  { etiqueta: 'Límite', valor: formatearFecha(pedido.fechaLimite) },
+                ]}
+                acciones={<>
+                  {pedido.estado === 'APARTADO_PENDIENTE_PAGO' && (
+                    <Boton variante="secundario" icono={<Icono nombre="cash" tamano={16} />} onClick={() => setPedidoPago(pedido)}
+                      aria-label={`Registrar pago de ${pedido.folio}`}>
+                      Registrar pago
+                    </Boton>
+                  )}
+                  <Boton variante="fantasma" icono={<Icono nombre="eye" tamano={16} />} onClick={() => irADetalle(pedido.folio)}
+                    aria-label={`Ver detalle de ${pedido.folio}`}>
+                    Ver detalle
+                  </Boton>
+                </>} />
+            ))}
+          </RejillaTarjetas>
         )}
 
         {totalPaginas > 1 && pedidos.length > 0 && (

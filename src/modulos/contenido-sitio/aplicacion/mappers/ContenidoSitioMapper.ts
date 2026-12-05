@@ -5,8 +5,8 @@
 
 import type { TextosTiendaTs } from '@compartido/contenido/TextosTiendaTs'
 import { CatalogoMapper } from '@modulos/consultar-catalogo/aplicacion/mappers/CatalogoMapper'
-import type { ContenidoInicioTs, FilaProductosTs, PromocionTs, SlideTs } from '../../dominio/ContenidoSitioTs'
-import type { BannerPublicoDTO, ContenidoInicioDTO, SeccionProductosDTO } from '../dto/ContenidoSitioDTO'
+import type { ContenidoInicioTs, FilaProductosTs, LineaInicioTs, PromocionTs, SlideTs } from '../../dominio/ContenidoSitioTs'
+import type { BannerPublicoDTO, ContenidoInicioDTO, LineaInicioDTO, SeccionProductosDTO } from '../dto/ContenidoSitioDTO'
 
 const texto = (valor: string | null | undefined): string => valor?.trim() ?? ''
 
@@ -27,7 +27,14 @@ export const ContenidoSitioMapper = {
   aSlides(banners: readonly BannerPublicoDTO[] | null | undefined): SlideTs[] {
     return (banners ?? []).filter((b) => b.imagen_url).map((b) => ({
       id: b.id, titulo: texto(b.titulo), subtitulo: texto(b.subtitulo), textoBoton: texto(b.texto_boton),
-      enlace: texto(b.enlace), imagenUrl: b.imagen_url!,
+      enlace: texto(b.enlace), imagenUrl: b.imagen_url!, imagenMovilUrl: texto(b.imagen_movil_url),
+    }))
+  },
+
+  aLineas(lineas: readonly LineaInicioDTO[] | null | undefined): LineaInicioTs[] {
+    return (lineas ?? []).map((l) => ({
+      clave: texto(l.clave).toLowerCase(), titulo: texto(l.titulo), descripcion: texto(l.descripcion),
+      imagenUrl: texto(l.imagen_url), imagenMovilUrl: texto(l.imagen_movil_url),
     }))
   },
 
@@ -47,6 +54,7 @@ export const ContenidoSitioMapper = {
       promociones: ContenidoSitioMapper.aPromociones(dto.promociones),
       filas: (dto.secciones ?? []).map(ContenidoSitioMapper.aFila).filter((f) => f.productos.length > 0),
       textos: ContenidoSitioMapper.aTextosTs(dto.textos),
+      lineas: ContenidoSitioMapper.aLineas(dto.lineas),
     }
   },
 } as const

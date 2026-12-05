@@ -6,9 +6,10 @@ import { SesionProvider, type ISesion } from '@compartido/sesion'
 import { Footer } from '@compartido/layout/Footer'
 import { HeroSection } from './HeroSection'
 import { PromoBanners } from './PromoBanners'
+import { CategoryGrid } from './CategoryGrid'
 
 const slide = (id: number, cambios: object = {}) => ({
-  id, titulo: `Título ${id}`, subtitulo: `Subtítulo ${id}`, textoBoton: 'Ver gorras', enlace: '/categoria/caps', imagenUrl: `/carrusel/${id}.webp`, ...cambios,
+  id, titulo: `Título ${id}`, subtitulo: `Subtítulo ${id}`, textoBoton: 'Ver gorras', enlace: '/categoria/caps', imagenUrl: `/carrusel/${id}.webp`, imagenMovilUrl: '', ...cambios,
 })
 
 describe('Inicio con el contenido que edita el personal', () => {
@@ -47,5 +48,20 @@ describe('Inicio con el contenido que edita el personal', () => {
     expect(within(pie).getByRole('link', { name: /WhatsApp/ }).getAttribute('href')).toMatch(/^https:\/\/wa\.me\/526441234567\?text=/)
     expect(within(pie).queryByRole('link', { name: /@/ })).not.toBeInTheDocument()
     expect(within(pie).getByText('Cd. Obregón')).toBeInTheDocument()
+  })
+
+  it('las tarjetas de las líneas usan lo que configuró el personal y lo de siempre en lo vacío', () => {
+    const { container } = render(<MemoryRouter><CategoryGrid titulo="Líneas" subtitulo="" lineas={[
+      { clave: 'caps', titulo: 'Gorras de colección', descripcion: 'Snapback y fitted', imagenUrl: 'https://cdn/caps.webp', imagenMovilUrl: 'https://cdn/caps-movil.webp' },
+      { clave: 'essence', titulo: '', descripcion: '', imagenUrl: '', imagenMovilUrl: '' },
+    ]} /></MemoryRouter>)
+    expect(screen.getByRole('link', { name: /Gorras de colección/ })).toHaveAttribute('href', '/categoria/caps')
+    expect(screen.getByText('Snapback y fitted')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Perfumes/ })).toBeInTheDocument()
+    const imagenes = container.querySelectorAll<HTMLElement>('[data-movil]')
+    expect(imagenes).toHaveLength(4)
+    expect(imagenes[0]!.dataset.movil).toBe('propia')
+    expect(imagenes[0]!.style.getPropertyValue('--fly-imagen-movil')).toContain('caps-movil.webp')
+    expect(imagenes[1]!.dataset.movil).toBe('completa')
   })
 })

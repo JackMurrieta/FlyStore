@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import type { ICodigosDescuentoService } from '../../dominio/puertos/ICodigosDescuentoService'
@@ -34,7 +34,7 @@ describe('Códigos de descuento (panel)', () => {
     await user.click(screen.getByRole('button', { name: 'Crear código' }))
 
     await waitFor(() => expect(api.crear).toHaveBeenCalledWith(expect.objectContaining({ codigo: 'BUENFIN', monto: '50', productos: [gorra] })))
-    expect(await screen.findByRole('cell', { name: 'BUENFIN' })).toBeInTheDocument()
+    expect(within(await screen.findByRole('list', { name: /códigos de descuento/ })).getByText('BUENFIN')).toBeInTheDocument()
     expect(screen.getByText('Código BUENFIN creado.')).toBeInTheDocument()
   })
 })

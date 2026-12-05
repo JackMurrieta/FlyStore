@@ -3,7 +3,7 @@ import { TEXTOS_VACIOS, type BorradorBannerTs } from './ContenidoAdminTs'
 import { enlaceValido, moverEnOrden, textosCambiados, validarBanner, validarSeccion, validarTextos } from './ReglasContenido'
 
 const borrador = (cambios: Partial<BorradorBannerTs> = {}): BorradorBannerTs => ({
-  titulo: '', subtitulo: '', textoBoton: '', enlace: '', activo: true, imagen: null, ...cambios,
+  titulo: '', subtitulo: '', textoBoton: '', enlace: '', activo: true, imagen: null, imagenMovil: null, quitarImagenMovil: false, ...cambios,
 })
 const foto = (tipo = 'image/webp', bytes = 10) => new File([new Uint8Array(bytes)], 'slide.webp', { type: tipo })
 
@@ -18,6 +18,7 @@ describe('Reglas del contenido del sitio', () => {
     expect(validarBanner('CARRUSEL', borrador(), true).imagen).toBeUndefined()
     expect(validarBanner('CARRUSEL', borrador({ imagen: foto('image/gif') }), false).imagen).toMatch(/JPG, PNG o WEBP/)
     expect(validarBanner('CARRUSEL', borrador({ imagen: foto() }), false)).toEqual({})
+    expect(validarBanner('CARRUSEL', borrador({ imagenMovil: foto('image/gif') }), true).imagenMovil).toMatch(/JPG, PNG o WEBP/)
     expect(validarBanner('PROMOCION', borrador(), false).titulo).toBe('Escribe el título')
     expect(validarBanner('PROMOCION', borrador({ titulo: 'x'.repeat(41) }), false).titulo).toMatch(/40/)
   })

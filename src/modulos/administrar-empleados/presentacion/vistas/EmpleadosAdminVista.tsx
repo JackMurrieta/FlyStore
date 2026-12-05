@@ -8,7 +8,7 @@ import { Navigate } from 'react-router-dom'
 import { contenedor } from '@app/contenedor'
 import { useSesion } from '@compartido/sesion'
 import { Boton, Dialogo, Icono, Insignia } from '@compartido/ui'
-import { AvisosAdmin, PaginaAdmin, VacioAdmin } from '@compartido/ui/admin'
+import { AvisosAdmin, PaginaAdmin, RejillaTarjetas, TarjetaAdmin, VacioAdmin } from '@compartido/ui/admin'
 import admin from '@compartido/ui/admin/admin.module.css'
 import type { EmpleadoAdminTs } from '../../dominio/EmpleadoAdminTs'
 import { useEmpleadosAdmin } from '../hooks/useEmpleadosAdmin'
@@ -54,43 +54,25 @@ function ListaEmpleados() {
           Invita a quien te ayuda en la tienda para que atienda pedidos y catálogo con su propia cuenta.
         </VacioAdmin>
       ) : (
-        <div className={admin.tablaContenedor}>
-          <table className={admin.tabla}>
-            <thead>
-              <tr><th>Empleado</th><th>Teléfono</th><th>Alta</th><th>Último acceso</th><th>Cuenta</th>
-                <th><span className={admin.soloLectores}>Acciones</span></th></tr>
-            </thead>
-            <tbody>
-              {vm.empleados.map((empleado) => (
-                <tr key={empleado.id} className={empleado.activo ? '' : admin.inactiva}>
-                  <td>
-                    <span className={admin.celdaPrincipal}>
-                      <strong>{empleado.nombreCompleto}</strong>
-                      <small>{empleado.correo}</small>
-                    </span>
-                  </td>
-                  <td className={admin.numero}>{empleado.telefono ?? '—'}</td>
-                  <td className={admin.numero}>{dia(empleado.fechaContratacion)}</td>
-                  <td className={admin.numero}>{empleado.ultimoAcceso ? FECHA_HORA.format(empleado.ultimoAcceso) : 'Nunca'}</td>
-                  <td>
-                    {!empleado.activo ? <Insignia tono="error">Dado de baja</Insignia>
-                      : empleado.invitacionPendiente ? <Insignia tono="advertencia">Invitación pendiente</Insignia>
-                        : <Insignia tono="exito">Activo</Insignia>}
-                  </td>
-                  <td>
-                    <div className={admin.celdaAcciones}>
-                      {empleado.activo
-                        ? <Boton variante="fantasma" icono={<Icono nombre="ban" tamano={16} />} disabled={vm.guardando}
-                            onClick={() => { vm.limpiarAvisos(); setPorDarDeBaja(empleado) }}>Dar de baja</Boton>
-                        : <Boton variante="fantasma" icono={<Icono nombre="check" tamano={16} />} disabled={vm.guardando}
-                            onClick={() => void vm.cambiarEstado(empleado, true)}>Reactivar</Boton>}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <RejillaTarjetas etiqueta={`${vm.empleados.length} empleados`}>
+          {vm.empleados.map((empleado) => (
+            <TarjetaAdmin key={empleado.id} inactiva={!empleado.activo} titulo={empleado.nombreCompleto} subtitulo={empleado.correo}
+              media={<Icono nombre="briefcase" tamano={22} />}
+              insignias={!empleado.activo ? <Insignia tono="error">Dado de baja</Insignia>
+                : empleado.invitacionPendiente ? <Insignia tono="advertencia">Invitación pendiente</Insignia>
+                  : <Insignia tono="exito">Activo</Insignia>}
+              datos={[
+                { etiqueta: 'Teléfono', valor: empleado.telefono ?? '—' },
+                { etiqueta: 'Alta', valor: dia(empleado.fechaContratacion) },
+                { etiqueta: 'Último acceso', valor: empleado.ultimoAcceso ? FECHA_HORA.format(empleado.ultimoAcceso) : 'Nunca', ancho: 'completo' },
+              ]}
+              acciones={empleado.activo
+                ? <Boton variante="fantasma" icono={<Icono nombre="ban" tamano={16} />} disabled={vm.guardando}
+                    onClick={() => { vm.limpiarAvisos(); setPorDarDeBaja(empleado) }}>Dar de baja</Boton>
+                : <Boton variante="fantasma" icono={<Icono nombre="check" tamano={16} />} disabled={vm.guardando}
+                    onClick={() => void vm.cambiarEstado(empleado, true)}>Reactivar</Boton>} />
+          ))}
+        </RejillaTarjetas>
       )}
 
       {invitando && (

@@ -1,6 +1,6 @@
 /**
- * Modelo de «Contenido del sitio» (Observable): carrusel, tarjetas promocionales, filas de
- * productos y textos. Valida con las reglas del dominio antes de enviar; tras cada cambio deja
+ * Modelo de «Contenido del sitio» (Observable): carrusel, tarjetas de las líneas, tarjetas
+ * promocionales, filas de productos y textos. Valida con las reglas del dominio antes de enviar; tras cada cambio deja
  * la lista igual a como la devolvió el backend.
  */
 
@@ -9,12 +9,12 @@ import { aErrorTs } from '@compartido/modelo/errores'
 import type { ProductoReferenciaTs } from '@compartido/tipos/ProductoReferenciaTs'
 import type { IContenidoAdminService } from '../dominio/puertos/IContenidoAdminService'
 import {
-  ESTADO_INICIAL_CONTENIDO, type BannerTs, type BorradorBannerTs, type BorradorSeccionTs, type EstadoContenidoAdminTs,
-  type SeccionInicioAdminTs, type TextosSitioTs, type UbicacionBannerTs,
+  ESTADO_INICIAL_CONTENIDO, type BannerTs, type BorradorBannerTs, type BorradorLineaTs, type BorradorSeccionTs,
+  type EstadoContenidoAdminTs, type LineaAdminTs, type SeccionInicioAdminTs, type TextosSitioTs, type UbicacionBannerTs,
 } from '../dominio/ContenidoAdminTs'
 import {
-  LIMITES_BANNER, moverEnOrden, sinErrores, textosCambiados, validarBanner, validarSeccion, validarTextos,
-  type ErroresBanner, type ErroresSeccion, type ErroresTextos,
+  LIMITES_BANNER, moverEnOrden, sinErrores, textosCambiados, validarBanner, validarLinea, validarSeccion, validarTextos,
+  type ErroresBanner, type ErroresLinea, type ErroresSeccion, type ErroresTextos,
 } from '../dominio/ReglasContenido'
 
 type Lista = 'carrusel' | 'promociones'
@@ -32,13 +32,14 @@ export class ContenidoAdminModel extends ModeloObservable<EstadoContenidoAdminTs
   public async cargar(): Promise<void> {
     this.actualizar({ cargando: true, error: null })
     try {
-      const [carrusel, promociones, secciones, textos] = await Promise.all([
+      const [carrusel, promociones, secciones, textos, lineas] = await Promise.all([
         this.service.listarBanners('CARRUSEL'),
         this.service.listarBanners('PROMOCION'),
         this.service.listarSecciones(),
         this.service.obtenerTextos(),
+        this.service.listarLineas(),
       ])
-      this.actualizar({ carrusel, promociones, secciones, textos, cargando: false })
+      this.actualizar({ carrusel, promociones, secciones, textos, lineas, cargando: false })
     } catch (error) {
       this.actualizar({ cargando: false, error: aErrorTs(error).mensaje })
     }
@@ -70,7 +71,7 @@ export class ContenidoAdminModel extends ModeloObservable<EstadoContenidoAdminTs
   public alternarBanner(banner: BannerTs): Promise<boolean> {
     const borrador: BorradorBannerTs = {
       titulo: banner.titulo, subtitulo: banner.subtitulo, textoBoton: banner.textoBoton, enlace: banner.enlace,
-      activo: !banner.activo, imagen: null,
+      activo: !banner.activo, imagen: null, imagenMovil: null, quitarImagenMovil: false,
     }
     return this.ejecutar(async () => {
       this.reemplazarBanner(await this.service.editarBanner(banner.id, borrador))
@@ -94,6 +95,21 @@ export class ContenidoAdminModel extends ModeloObservable<EstadoContenidoAdminTs
     return this.ejecutar(async () => {
       this.establecerLista(lista, await this.service.ordenarBanners(banner.ubicacion, ids))
       return 'Orden actualizado.'
+    })
+  }
+
+  // ---------- tarjetas de las líneas ----------
+
+  public validarLinea(borrador: BorradorLineaTs): ErroresLinea {
+    return validarLinea(borrador)
+  }
+
+  public guardarLinea(linea: LineaAdminTs, borrador: BorradorLineaTs): Promise<boolean> {
+    if (!sinErrores(this.validarLinea(borrador))) return Promise.resolve(false)
+    return this.ejecutar(async () => {
+      const guardada = await this.service.editarLinea(linea.id, borrador)
+      this.actualizar({ lineas: this.obtenerEstado().lineas.map((l) => (l.id === guardada.id ? guardada : l)) })
+      return 'Tarjeta de la línea guardada. Ya se ve en la tienda.'
     })
   }
 

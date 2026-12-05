@@ -173,3 +173,6 @@
     justify-content: space-between;
   }
 }
+
+/* Teléfono del cliente en la tarjeta del pedido */
+.telefono { color: var(--fly-texto-2); font-variant-numeric: tabular-nums; }

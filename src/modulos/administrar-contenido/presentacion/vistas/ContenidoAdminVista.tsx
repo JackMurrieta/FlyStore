@@ -1,6 +1,6 @@
 /**
  * /admin/contenido · Contenido del sitio que el personal cambia sin tocar el código: carrusel,
- * tarjetas promocionales, filas de productos del inicio y textos de contacto. ADMIN y EMPLEADO.
+ * tarjetas de las líneas, tarjetas promocionales, filas de productos del inicio y textos de contacto. ADMIN y EMPLEADO.
  */
 
 import { useState, type KeyboardEvent } from 'react'
@@ -11,14 +11,16 @@ import { AvisosAdmin, PaginaAdmin } from '@compartido/ui/admin'
 import admin from '@compartido/ui/admin/admin.module.css'
 import { useContenidoAdmin } from '../hooks/useContenidoAdmin'
 import { PanelBanners } from './PanelBanners'
+import { PanelLineas } from './PanelLineas'
 import { PanelSecciones } from './PanelSecciones'
 import { PanelTextos } from './PanelTextos'
 import estilos from './contenido.module.css'
 
-type Pestana = 'carrusel' | 'promociones' | 'secciones' | 'textos'
+type Pestana = 'carrusel' | 'lineas' | 'promociones' | 'secciones' | 'textos'
 
 const PESTANAS: readonly { readonly clave: Pestana; readonly etiqueta: string; readonly icono: NombreIcono }[] = [
   { clave: 'carrusel', etiqueta: 'Carrusel', icono: 'image' },
+  { clave: 'lineas', etiqueta: 'Líneas', icono: 'layers' },
   { clave: 'secciones', etiqueta: 'Filas de productos', icono: 'grid' },
   { clave: 'promociones', etiqueta: 'Tarjetas promocionales', icono: 'tag' },
   { clave: 'textos', etiqueta: 'Textos y contacto', icono: 'file' },
@@ -28,7 +30,7 @@ export default function ContenidoAdminVista() {
   const { estado, model } = useContenidoAdmin(contenedor.modelosAdmin.contenido)
   const [pestana, setPestana] = useState<Pestana>('carrusel')
   const conteo: Record<Pestana, number | null> = {
-    carrusel: estado.carrusel.length, promociones: estado.promociones.length, secciones: estado.secciones.length, textos: null,
+    carrusel: estado.carrusel.length, lineas: null, promociones: estado.promociones.length, secciones: estado.secciones.length, textos: null,
   }
 
   const cambiarPestana = (clave: Pestana) => {
@@ -69,6 +71,8 @@ export default function ContenidoAdminVista() {
         ) : pestana === 'carrusel' || pestana === 'promociones' ? (
           <PanelBanners key={pestana} model={model} ubicacion={pestana === 'carrusel' ? 'CARRUSEL' : 'PROMOCION'}
             banners={pestana === 'carrusel' ? estado.carrusel : estado.promociones} guardando={estado.guardando} error={estado.error} />
+        ) : pestana === 'lineas' ? (
+          <PanelLineas model={model} lineas={estado.lineas} guardando={estado.guardando} error={estado.error} />
         ) : pestana === 'secciones' ? (
           <PanelSecciones model={model} secciones={estado.secciones} guardando={estado.guardando} error={estado.error} />
         ) : (

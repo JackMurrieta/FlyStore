@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { contenedor } from '@app/contenedor'
 import { Boton, Dialogo, Icono, Insignia } from '@compartido/ui'
-import { AvisosAdmin, PaginaAdmin, VacioAdmin } from '@compartido/ui/admin'
+import { AvisosAdmin, PaginaAdmin, RejillaTarjetas, TarjetaAdmin, VacioAdmin } from '@compartido/ui/admin'
 import admin from '@compartido/ui/admin/admin.module.css'
 import type { MarcaAdminTs } from '../../dominio/MarcaAdminTs'
 import { useMarcasAdmin } from '../hooks/useMarcasAdmin'
@@ -39,45 +39,27 @@ export default function MarcasAdminVista() {
           Agrega las marcas que vendes para poder elegirlas en los productos.
         </VacioAdmin>
       ) : (
-        <div className={admin.tablaContenedor}>
-          <table className={admin.tabla}>
-            <caption className={admin.soloLectores}>{vm.marcas.length} marcas, {vm.activas} visibles en la tienda</caption>
-            <thead>
-              <tr><th>Marca</th><th>Productos</th><th>En la tienda</th><th><span className={admin.soloLectores}>Acciones</span></th></tr>
-            </thead>
-            <tbody>
-              {vm.marcas.map((marca) => (
-                <tr key={marca.id} className={marca.activa ? '' : admin.inactiva}>
-                  <td>
-                    <div className={admin.conMiniatura}>
-                      <span className={admin.miniatura} aria-hidden="true">
-                        {marca.logoUrl ? <img src={marca.logoUrl} alt="" loading="lazy" /> : <Icono nombre="award" tamano={18} />}
-                      </span>
-                      <strong>{marca.nombre}</strong>
-                    </div>
-                  </td>
-                  <td className={admin.numero}>{marca.productos}</td>
-                  <td>{marca.activa ? <Insignia tono="exito">Visible</Insignia> : <Insignia tono="neutro">Oculta</Insignia>}</td>
-                  <td>
-                    <div className={admin.celdaAcciones}>
-                      <Boton variante="fantasma" icono={<Icono nombre="pencil" tamano={16} />} onClick={() => abrir(marca)}>Editar</Boton>
-                      <Boton variante="fantasma" icono={<Icono nombre={marca.activa ? 'eye-off' : 'eye'} tamano={16} />}
-                        disabled={vm.guardando} onClick={() => void vm.cambiarEstado(marca, !marca.activa)}>
-                        {marca.activa ? 'Ocultar' : 'Mostrar'}
-                      </Boton>
-                      {marca.productos === 0 && (
-                        <Boton variante="fantasma" icono={<Icono nombre="trash" tamano={16} />} aria-label={`Eliminar ${marca.nombre}`}
-                          disabled={vm.guardando} onClick={() => { vm.limpiarAvisos(); setPorBorrar(marca) }}>
-                          Eliminar
-                        </Boton>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <RejillaTarjetas etiqueta={`${vm.marcas.length} marcas, ${vm.activas} visibles en la tienda`} anchoMinimo={280}>
+          {vm.marcas.map((marca) => (
+            <TarjetaAdmin key={marca.id} inactiva={!marca.activa} titulo={marca.nombre}
+              media={marca.logoUrl ? <img src={marca.logoUrl} alt="" loading="lazy" /> : <Icono nombre="award" tamano={22} />}
+              insignias={marca.activa ? <Insignia tono="exito">Visible</Insignia> : <Insignia tono="neutro">Oculta</Insignia>}
+              datos={[{ etiqueta: 'Productos', valor: marca.productos }]}
+              acciones={<>
+                <Boton variante="fantasma" icono={<Icono nombre="pencil" tamano={16} />} onClick={() => abrir(marca)}>Editar</Boton>
+                <Boton variante="fantasma" icono={<Icono nombre={marca.activa ? 'eye-off' : 'eye'} tamano={16} />}
+                  disabled={vm.guardando} onClick={() => void vm.cambiarEstado(marca, !marca.activa)}>
+                  {marca.activa ? 'Ocultar' : 'Mostrar'}
+                </Boton>
+                {marca.productos === 0 && (
+                  <Boton variante="fantasma" icono={<Icono nombre="trash" tamano={16} />} aria-label={`Eliminar ${marca.nombre}`}
+                    disabled={vm.guardando} onClick={() => { vm.limpiarAvisos(); setPorBorrar(marca) }}>
+                    Eliminar
+                  </Boton>
+                )}
+              </>} />
+          ))}
+        </RejillaTarjetas>
       )}
 
       {edicion && (

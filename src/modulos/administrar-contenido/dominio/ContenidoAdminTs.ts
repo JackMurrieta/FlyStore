@@ -1,6 +1,7 @@
 /**
  * Contenido del sitio que el personal cambia sin tocar el código:
- * · Carrusel principal (slides con foto, título, subtítulo y botón)
+ * · Carrusel principal (slides con foto, foto de celular, título, subtítulo y botón)
+ * · Tarjetas de las líneas del inicio (Gorras, Perfumes, Tenis, Ropa): imagen, foto de celular y textos
  * · Tarjetas promocionales (título, descripción y enlace)
  * · Filas de productos del inicio («Productos destacados» y las que se agreguen), elegidos a mano
  * · Textos del inicio y datos de contacto del pie de página
@@ -19,6 +20,8 @@ export interface BannerTs {
   /** Ruta de la tienda (/categoria/caps) o https://…; vacío = sin enlace */
   readonly enlace: string
   readonly imagenUrl: string | null
+  /** Foto para celular (menos de 768 px); null = la tienda usa la foto completa con relleno desenfocado */
+  readonly imagenMovilUrl: string | null
   readonly orden: number
   readonly activo: boolean
 }
@@ -31,6 +34,35 @@ export interface BorradorBannerTs {
   readonly activo: boolean
   /** Foto nueva (solo carrusel); null = conservar la actual */
   readonly imagen: File | null
+  /** Foto de celular nueva (solo carrusel); null = conservar la actual */
+  readonly imagenMovil: File | null
+  /** true = borrar la foto de celular guardada */
+  readonly quitarImagenMovil: boolean
+}
+
+/**
+ * Tarjeta de una línea en el inicio. La imagen se guarda en la categoría; título, descripción y
+ * foto de celular en los textos del sitio. Vacío = la tienda usa lo suyo de siempre.
+ */
+export interface LineaAdminTs {
+  /** Id de la categoría */
+  readonly id: number
+  /** caps, essence, shoes, clothes */
+  readonly clave: string
+  readonly nombre: string
+  readonly titulo: string
+  readonly descripcion: string
+  readonly imagenUrl: string | null
+  readonly imagenMovilUrl: string | null
+}
+
+export interface BorradorLineaTs {
+  readonly titulo: string
+  readonly descripcion: string
+  readonly imagen: File | null
+  readonly imagenMovil: File | null
+  readonly quitarImagen: boolean
+  readonly quitarImagenMovil: boolean
 }
 
 export interface SeccionInicioAdminTs {
@@ -80,6 +112,7 @@ export interface EstadoContenidoAdminTs {
   readonly promociones: readonly BannerTs[]
   readonly secciones: readonly SeccionInicioAdminTs[]
   readonly textos: TextosSitioTs
+  readonly lineas: readonly LineaAdminTs[]
   readonly cargando: boolean
   readonly guardando: boolean
   readonly error: string | null
@@ -87,6 +120,6 @@ export interface EstadoContenidoAdminTs {
 }
 
 export const ESTADO_INICIAL_CONTENIDO: EstadoContenidoAdminTs = {
-  carrusel: [], promociones: [], secciones: [], textos: TEXTOS_VACIOS,
+  carrusel: [], promociones: [], secciones: [], textos: TEXTOS_VACIOS, lineas: [],
   cargando: false, guardando: false, error: null, mensaje: null,
 }

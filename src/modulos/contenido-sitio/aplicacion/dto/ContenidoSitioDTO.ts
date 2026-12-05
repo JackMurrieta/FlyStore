@@ -10,6 +10,8 @@ export interface BannerPublicoDTO {
   readonly texto_boton: string | null
   readonly enlace: string | null
   readonly imagen_url: string | null
+  /** Ausente en respuestas de un backend anterior. */
+  readonly imagen_movil_url?: string | null
   readonly orden: number
   readonly activo: boolean
 }
@@ -21,11 +23,24 @@ export interface SeccionProductosDTO {
   readonly productos: readonly ProductoTarjetaDTO[]
 }
 
+/** Tarjeta de una línea (LineaInicioDTO del backend). */
+export interface LineaInicioDTO {
+  readonly id: number
+  readonly clave: string
+  readonly nombre: string
+  readonly titulo: string | null
+  readonly descripcion: string | null
+  readonly imagen_url: string | null
+  readonly imagen_movil_url: string | null
+}
+
 export interface ContenidoInicioDTO {
   readonly carrusel: readonly BannerPublicoDTO[]
   readonly promociones: readonly BannerPublicoDTO[]
   readonly secciones: readonly SeccionProductosDTO[]
   readonly textos: Readonly<Record<string, string>>
+  /** Ausente en respuestas de un backend anterior. */
+  readonly lineas?: readonly LineaInicioDTO[]
 }
 
 export interface TextosSitioDTO {

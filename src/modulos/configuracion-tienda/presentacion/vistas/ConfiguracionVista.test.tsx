@@ -33,7 +33,7 @@ describe('Configuración · cuentas bancarias', () => {
     await waitFor(() => expect(api.crear).toHaveBeenCalledWith(
       { banco: 'BBVA', titular: 'FLY Store', numeroCuenta: '0123456789', clabe: '012180001234567899', activa: true }))
     expect(await screen.findByText('Cuenta agregada. Es la que verán tus clientes al pagar.')).toBeInTheDocument()
-    expect(screen.getByRole('cell', { name: '012 180 00123456789 9' })).toBeInTheDocument()
+    expect(screen.getByText('012 180 00123456789 9')).toBeInTheDocument()
   })
 
   it('activar otra cuenta deja la anterior inactiva', async () => {
@@ -48,14 +48,14 @@ describe('Configuración · cuentas bancarias', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Activar la cuenta de Banorte' }))
     expect(api.editar).toHaveBeenCalledWith(2, expect.objectContaining({ activa: true }))
-    // Fila 0 = encabezados; la activa queda primero.
-    const fila = (indice: number) => {
-      const encontrada = screen.getAllByRole('row').at(indice)
-      if (!encontrada) throw new Error(`No hay fila ${indice}`)
+    // Una tarjeta por cuenta; la activa queda primero.
+    const tarjeta = (indice: number) => {
+      const encontrada = within(screen.getByRole('list', { name: /cuentas bancarias/ })).getAllByRole('listitem').at(indice)
+      if (!encontrada) throw new Error(`No hay tarjeta ${indice}`)
       return within(encontrada)
     }
-    await waitFor(() => expect(fila(1).getByText('Banorte')).toBeInTheDocument())
-    expect(fila(1).getByText('Activa')).toBeInTheDocument()
-    expect(fila(2).getByText('Inactiva')).toBeInTheDocument()
+    await waitFor(() => expect(tarjeta(0).getByText('Banorte')).toBeInTheDocument())
+    expect(tarjeta(0).getByText('Activa')).toBeInTheDocument()
+    expect(tarjeta(1).getByText('Inactiva')).toBeInTheDocument()
   })
 })

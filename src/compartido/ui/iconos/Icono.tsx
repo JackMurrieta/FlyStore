@@ -54,6 +54,7 @@ import {
   Building2,
   Layers,
   Gift,
+  Smartphone,
   Calendar,
   MoreHorizontal,
   Archive,
@@ -198,6 +199,7 @@ export type NombreIcono =
   | 'bank'
   | 'layers'
   | 'gift'
+  | 'phone'
   | 'calendar'
   | 'more'
   | 'archive'
@@ -282,6 +284,7 @@ const ICONOS_MAP = {
   bank: Building2,
   layers: Layers,
   gift: Gift,
+  phone: Smartphone,
   calendar: Calendar,
   more: MoreHorizontal,
   archive: Archive,

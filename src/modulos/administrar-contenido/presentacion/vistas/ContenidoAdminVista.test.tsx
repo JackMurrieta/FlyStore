@@ -11,7 +11,7 @@ const prueba = vi.hoisted(() => ({ modelo: null as unknown }))
 vi.mock('@app/contenedor', () => ({ contenedor: { modelosAdmin: { get contenido() { return prueba.modelo } } } }))
 
 const slide = (id: number, activo = true): BannerTs => ({
-  id, ubicacion: 'CARRUSEL', titulo: `Slide ${id}`, subtitulo: '', textoBoton: '', enlace: '', imagenUrl: `/carrusel/carrusel${id}.webp`, orden: id, activo,
+  id, ubicacion: 'CARRUSEL', titulo: `Slide ${id}`, subtitulo: '', textoBoton: '', enlace: '', imagenUrl: `/carrusel/carrusel${id}.webp`, imagenMovilUrl: null, orden: id, activo,
 })
 
 let api: IContenidoAdminService
@@ -26,6 +26,7 @@ beforeEach(() => {
     obtenerTextos: vi.fn(async () => ({ ...TEXTOS_VACIOS, 'contacto.correo': 'hola@fly.mx' })),
     guardarTextos: vi.fn(async (c) => ({ ...TEXTOS_VACIOS, 'contacto.correo': 'hola@fly.mx', ...c })),
     buscarProductos: vi.fn(async () => []),
+    listarLineas: vi.fn(async () => []), editarLinea: vi.fn(),
   }
   prueba.modelo = new ContenidoAdminModel(api)
 })

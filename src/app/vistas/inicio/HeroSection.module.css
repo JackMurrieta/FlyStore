@@ -126,9 +126,18 @@
   }
 }
 
+/* Celular: proporción cuadrada (la foto de celular recomendada es de 1080 × 1080 px) */
+@media (max-width: 767.98px) {
+  .hero {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    min-height: 320px;
+    max-height: 480px;
+  }
+}
+
 @media (max-width: 480px) {
   .hero {
-    height: 320px;
     border-radius: 8px;
   }
 

@@ -208,39 +208,28 @@ export default function DetallePedidoVista() {
                 <Texto variante="h3" como="h2" id="titulo-productos">
                   Productos
                 </Texto>
-                <table className={styles.tabla}>
-                  <thead>
-                    <tr>
-                      <th>Producto</th>
-                      <th>Talla</th>
-                      <th>Cant.</th>
-                      <th>Precio</th>
-                      <th>Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {detalle.lineas.map((linea, indice) => (
-                      <tr key={`${linea.producto}-${indice}`}>
-                        <td>
-                          {linea.producto}
-                          {linea.piezas && (
-                            <ul className={styles.piezasCombo} aria-label={`Incluye ${linea.producto}`}>
-                              {linea.piezas.map((pieza, i) => (
-                                <li key={`${pieza.producto}-${i}`}>
-                                  {pieza.cantidad}× {pieza.producto}{pieza.talla ? ` · ${pieza.talla}` : ''}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </td>
-                        <td>{linea.talla ?? '—'}</td>
-                        <td>{linea.cantidad}</td>
-                        <td>{formatearMoneda(linea.precioUnitario)}</td>
-                        <td>{formatearMoneda(linea.subtotal)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <ul className={styles.lineas} aria-label={`Productos del pedido ${detalle.folio}`}>
+                  {detalle.lineas.map((linea, indice) => (
+                    <li key={`${linea.producto}-${indice}`} className={styles.linea}>
+                      <div className={styles.lineaTexto}>
+                        <strong>{linea.producto}</strong>
+                        <span className={styles.lineaDatos}>
+                          {linea.talla ? `Talla ${linea.talla} · ` : ''}{linea.cantidad} × {formatearMoneda(linea.precioUnitario)}
+                        </span>
+                        {linea.piezas && (
+                          <ul className={styles.piezasCombo} aria-label={`Incluye ${linea.producto}`}>
+                            {linea.piezas.map((pieza, i) => (
+                              <li key={`${pieza.producto}-${i}`}>
+                                {pieza.cantidad}× {pieza.producto}{pieza.talla ? ` · ${pieza.talla}` : ''}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                      <span className={styles.lineaSubtotal}>{formatearMoneda(linea.subtotal)}</span>
+                    </li>
+                  ))}
+                </ul>
                 <div className={styles.total}>
                   <Texto variante="etiqueta" tono="secundario">
                     Total · {ETIQUETA_METODO_PAGO[detalle.metodoPago]}

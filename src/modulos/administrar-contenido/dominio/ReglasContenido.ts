@@ -4,7 +4,7 @@
 
 import { revisarImagen } from '@compartido/reglas/imagen'
 import type {
-  BannerTs, BorradorBannerTs, BorradorSeccionTs, ClaveTextoTs, TextosSitioTs, UbicacionBannerTs,
+  BannerTs, BorradorBannerTs, BorradorLineaTs, BorradorSeccionTs, ClaveTextoTs, LineaAdminTs, TextosSitioTs, UbicacionBannerTs,
 } from './ContenidoAdminTs'
 
 export interface LimitesBanner {
@@ -24,6 +24,11 @@ export const MAX_SECCIONES = 10
 export const MAX_PRODUCTOS_SECCION = 12
 export const MAX_TITULO_SECCION = 60
 export const MAX_SUBTITULO_SECCION = 160
+export const MAX_TITULO_LINEA = 40
+export const MAX_DESCRIPCION_LINEA = 100
+
+/** Ancho debajo del cual la tienda usa la foto de celular (igual que ImagenAdaptable). */
+export const ANCHO_CELULAR = 768
 
 export interface ErroresBanner {
   readonly titulo?: string
@@ -31,6 +36,7 @@ export interface ErroresBanner {
   readonly textoBoton?: string
   readonly enlace?: string
   readonly imagen?: string
+  readonly imagenMovil?: string
 }
 
 /** Ruta de la tienda (empieza con «/», no con «//») o dirección https completa. Vacío es válido. */
@@ -66,8 +72,34 @@ export function validarBanner(ubicacion: UbicacionBannerTs, borrador: BorradorBa
       const problema = revisarImagen(borrador.imagen)
       if (problema) errores.imagen = problema
     } else if (!tieneImagen) errores.imagen = 'Sube la foto del slide'
+    if (borrador.imagenMovil) {
+      const problema = revisarImagen(borrador.imagenMovil)
+      if (problema) errores.imagenMovil = problema
+    }
   }
   return errores
+}
+
+export interface ErroresLinea {
+  readonly titulo?: string
+  readonly descripcion?: string
+  readonly imagen?: string
+  readonly imagenMovil?: string
+}
+
+export function validarLinea(borrador: BorradorLineaTs): ErroresLinea {
+  const errores: Record<string, string> = {}
+  if (borrador.titulo.trim().length > MAX_TITULO_LINEA) errores.titulo = `Máximo ${MAX_TITULO_LINEA} caracteres`
+  if (borrador.descripcion.trim().length > MAX_DESCRIPCION_LINEA) errores.descripcion = `Máximo ${MAX_DESCRIPCION_LINEA} caracteres`
+  const imagen = borrador.imagen && revisarImagen(borrador.imagen)
+  if (imagen) errores.imagen = imagen
+  const movil = borrador.imagenMovil && revisarImagen(borrador.imagenMovil)
+  if (movil) errores.imagenMovil = movil
+  return errores
+}
+
+export function aBorradorLinea(linea: LineaAdminTs): BorradorLineaTs {
+  return { titulo: linea.titulo, descripcion: linea.descripcion, imagen: null, imagenMovil: null, quitarImagen: false, quitarImagenMovil: false }
 }
 
 export interface ErroresSeccion {
@@ -147,6 +179,6 @@ export function moverEnOrden(ids: readonly number[], id: number, desplazamiento:
 export function aBorradorBanner(banner: BannerTs | null): BorradorBannerTs {
   return {
     titulo: banner?.titulo ?? '', subtitulo: banner?.subtitulo ?? '', textoBoton: banner?.textoBoton ?? '',
-    enlace: banner?.enlace ?? '', activo: banner?.activo ?? true, imagen: null,
+    enlace: banner?.enlace ?? '', activo: banner?.activo ?? true, imagen: null, imagenMovil: null, quitarImagenMovil: false,
   }
 }

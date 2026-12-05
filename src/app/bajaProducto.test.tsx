@@ -67,7 +67,7 @@ describe('Baja por la ruta real', () => {
     expect(api.llamadas.filter(l => l.startsWith('DELETE'))).toHaveLength(1)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     if (tipo === 'FISICA') await screen.findByText('No encontramos productos')
-    else await within(screen.getByRole('table')).findByText('Inactivo')
+    else await within(screen.getByRole('list', { name: /Productos del catálogo/ })).findByText('Inactivo')
   })
   it('bloquea confirmaciones repetidas y cancelar mientras espera', async () => {
     const api = backend('LOGICA', 200, true)

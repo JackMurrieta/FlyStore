@@ -74,21 +74,17 @@ export function DialogoCliente({ detalle, cargando, guardando, error, mensaje, a
           <section aria-labelledby="pedidos-cliente">
             <h3 id="pedidos-cliente" className={estilos.subtitulo}>Pedidos ({detalle.pedidos.length})</h3>
             {detalle.pedidos.length === 0 ? <p className={admin.ayuda}>Aún no tiene pedidos registrados.</p> : (
-              <div className={admin.tablaContenedor}>
-                <table className={admin.tabla}>
-                  <thead><tr><th>Folio</th><th>Fecha</th><th>Total</th><th>Estado</th></tr></thead>
-                  <tbody>
-                    {detalle.pedidos.map((p) => (
-                      <tr key={p.folio}>
-                        <td><Link to={`/admin/pedidos/${encodeURIComponent(p.folio)}`} className={estilos.enlace}>{p.folio}</Link></td>
-                        <td>{formatearFecha(p.fecha)}</td>
-                        <td className={admin.numero}>{formatearMoneda(p.total)}</td>
-                        <td>{esEstadoPedido(p.estado) ? <Insignia tono={tonoEstado(p.estado)}>{ETIQUETA_ESTADO[p.estado]}</Insignia> : p.estado}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul className={estilos.lista}>
+                {detalle.pedidos.map((p) => (
+                  <li key={p.folio}>
+                    <span className={estilos.nombreDireccion}>
+                      <Link to={`/admin/pedidos/${encodeURIComponent(p.folio)}`} className={estilos.enlace}>{p.folio}</Link>
+                      {esEstadoPedido(p.estado) ? <Insignia tono={tonoEstado(p.estado)}>{ETIQUETA_ESTADO[p.estado]}</Insignia> : p.estado}
+                    </span>
+                    <small>{formatearFecha(p.fecha)} · <span className={admin.numero}>{formatearMoneda(p.total)}</span></small>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
 

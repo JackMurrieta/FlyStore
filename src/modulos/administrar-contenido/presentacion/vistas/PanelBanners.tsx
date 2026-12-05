@@ -78,6 +78,9 @@ export function PanelBanners({ model, ubicacion, banners, guardando, error }: Pa
                 <span className={estilos.meta}>
                   <span>#{indice + 1}</span>
                   {banner.activo ? <Insignia tono="exito">Visible</Insignia> : <Insignia tono="neutro">Oculto</Insignia>}
+                  {esSlide && (banner.imagenMovilUrl
+                    ? <span><Icono nombre="phone" tamano={12} /> Con foto de celular</span>
+                    : <span><Icono nombre="phone" tamano={12} /> Celular: foto completa</span>)}
                   {banner.textoBoton && <span>Botón: «{banner.textoBoton}»</span>}
                   {banner.enlace && (
                     <span>{esEnlaceExterno(banner.enlace) ? <Icono nombre="external" tamano={12} /> : '→'} {banner.enlace}</span>

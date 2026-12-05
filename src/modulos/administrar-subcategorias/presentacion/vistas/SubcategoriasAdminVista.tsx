@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { contenedor } from '@app/contenedor'
 import { Boton, Dialogo, Icono } from '@compartido/ui'
-import { AvisosAdmin, PaginaAdmin, VacioAdmin } from '@compartido/ui/admin'
+import { AvisosAdmin, PaginaAdmin, RejillaTarjetas, TarjetaAdmin, VacioAdmin } from '@compartido/ui/admin'
 import admin from '@compartido/ui/admin/admin.module.css'
 import type { SubcategoriaAdminTs } from '../../dominio/SubcategoriaAdminTs'
 import { useSubcategoriasAdmin } from '../hooks/useSubcategoriasAdmin'
@@ -56,42 +56,26 @@ export default function SubcategoriasAdminVista() {
             {linea.subcategorias.length === 0 ? (
               <p className={admin.ayuda}>Aún no tiene subcategorías.</p>
             ) : (
-              <div className={admin.tablaContenedor}>
-                <table className={admin.tabla}>
-                  <caption className={admin.soloLectores}>Subcategorías de {linea.nombre}</caption>
-                  <thead>
-                    <tr><th>Subcategoría</th><th>Productos</th><th><span className={admin.soloLectores}>Acciones</span></th></tr>
-                  </thead>
-                  <tbody>
-                    {linea.subcategorias.map((subcategoria) => (
-                      <tr key={subcategoria.id}>
-                        <td>
-                          <div className={admin.celdaPrincipal}>
-                            <strong>{subcategoria.nombre}</strong>
-                            {subcategoria.descripcion && <small>{subcategoria.descripcion}</small>}
-                          </div>
-                        </td>
-                        <td className={admin.numero}>{subcategoria.productos}</td>
-                        <td>
-                          <div className={admin.celdaAcciones}>
-                            <Boton variante="fantasma" icono={<Icono nombre="pencil" tamano={16} />}
-                              aria-label={`Editar ${subcategoria.nombre}`} onClick={() => abrir(subcategoria)}>
-                              Editar
-                            </Boton>
-                            {subcategoria.productos === 0 && (
-                              <Boton variante="fantasma" icono={<Icono nombre="trash" tamano={16} />}
-                                aria-label={`Eliminar ${subcategoria.nombre}`} disabled={vm.guardando}
-                                onClick={() => { vm.limpiarAvisos(); setPorBorrar(subcategoria) }}>
-                                Eliminar
-                              </Boton>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <RejillaTarjetas etiqueta={`Subcategorías de ${linea.nombre}`} anchoMinimo={260}>
+                {linea.subcategorias.map((subcategoria) => (
+                  <TarjetaAdmin key={subcategoria.id} titulo={subcategoria.nombre} subtitulo={subcategoria.descripcion || undefined}
+                    media={<Icono nombre="layers" tamano={20} />}
+                    datos={[{ etiqueta: 'Productos', valor: subcategoria.productos }]}
+                    acciones={<>
+                      <Boton variante="fantasma" icono={<Icono nombre="pencil" tamano={16} />}
+                        aria-label={`Editar ${subcategoria.nombre}`} onClick={() => abrir(subcategoria)}>
+                        Editar
+                      </Boton>
+                      {subcategoria.productos === 0 && (
+                        <Boton variante="fantasma" icono={<Icono nombre="trash" tamano={16} />}
+                          aria-label={`Eliminar ${subcategoria.nombre}`} disabled={vm.guardando}
+                          onClick={() => { vm.limpiarAvisos(); setPorBorrar(subcategoria) }}>
+                          Eliminar
+                        </Boton>
+                      )}
+                    </>} />
+                ))}
+              </RejillaTarjetas>
             )}
           </section>
         ))

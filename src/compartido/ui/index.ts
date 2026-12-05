@@ -32,6 +32,9 @@ export type { RadioProps } from './Radio'
 export { FlechasCarrusel } from './FlechasCarrusel'
 export type { FlechasCarruselProps, TamanoFlechas } from './FlechasCarrusel'
 
+export { ImagenAdaptable } from './ImagenAdaptable'
+export type { ImagenAdaptableProps } from './ImagenAdaptable'
+
 export { Icono } from './iconos/Icono'
 export type { IconoProps, NombreIcono } from './iconos/Icono'
 

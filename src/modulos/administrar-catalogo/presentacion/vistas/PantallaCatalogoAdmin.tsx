@@ -11,6 +11,7 @@ import { ProductoMiniatura } from '../componentes/ProductoMiniatura'
 import { Boton } from '@compartido/ui/Boton'
 import { Aviso } from '@compartido/ui/Aviso'
 import { Icono } from '@compartido/ui/iconos/Icono'
+import { RejillaTarjetas, TarjetaAdmin } from '@compartido/ui/admin'
 import { TipoBaja } from '../../dominio/TipoBaja'
 import { formatearPrecios } from '../formato'
 import estilos from './CatalogoAdmin.module.css'
@@ -75,26 +76,28 @@ export function PantallaCatalogoAdmin({ catalogoModel, bajaProductoModel, alAgre
         : !vm.productos.length ? <div className={estilos.estadoVacio}><Icono nombre="search-x" tamano={28} />
           <h2>{vm.error ? 'Catálogo no disponible' : 'No encontramos productos'}</h2><p>Revisa los filtros o intenta consultar nuevamente.</p></div>
           : <>
-            <div className={estilos.tabla} tabIndex={0} role="region" aria-label="Tabla de productos">
-              <table><caption className={estilos.soloLectores}>Productos del catálogo</caption>
-                <thead><tr>{['Producto', 'Categoría', 'Marca', 'Variantes', 'Existencia', 'Base / May. / Dist.', 'Estado', 'Acciones'].map(titulo =>
-                  <th key={titulo} scope="col">{titulo === 'Acciones' ? <span className={estilos.soloLectores}>{titulo}</span> : titulo}</th>)}</tr></thead>
-                <tbody>{visibles.map(producto => <tr key={producto.idProducto}>
-                  <td><div className={estilos.productoCelda}><ProductoMiniatura key={producto.imagen} imagen={producto.imagen} nombre={producto.nombre} />
-                    <div><p title={producto.nombre}>{producto.nombre}</p><small>{producto.clave}</small></div></div></td>
-                  <td>{producto.categoria}</td><td>{producto.marca}</td><td>{producto.variantes.length}</td>
-                  <td className={producto.existencias === 0 ? estilos.sinStock : undefined}>{producto.existencias} pzas</td>
-                  <td className={estilos.preciosCelda}>{formatearPrecios(producto.precios)}</td>
-                  <td><EstadoProductoInsignia estado={producto.estado} /></td>
-                  <td><div className={estilos.accionesFila}>
-                    {alEditar && <button type="button" className={estilos.botonIcono} aria-label={`Editar ${producto.nombre}`} title="Editar"
-                      onClick={() => alEditar(producto.idProducto, vm.consulta())}><Icono nombre="pencil" tamano={16} /></button>}
-                    <button type="button" className={estilos.botonIcono} aria-label={`Dar de baja ${producto.nombre}`} title="Dar de baja"
-                      disabled={!bajaProductoModel || baja.confirmando || producto.estado === 'INACTIVO'} onClick={() => baja.solicitarBaja(producto)}><Icono nombre="archive" tamano={16} /></button>
-                  </div></td>
-                </tr>)}</tbody>
-              </table>
-            </div>
+            <RejillaTarjetas etiqueta={`Productos del catálogo: ${visibles.length} en esta página`} anchoMinimo={250}>
+              {visibles.map(producto => (
+                <TarjetaAdmin key={producto.idProducto} inactiva={producto.estado === 'INACTIVO'} titulo={producto.nombre} subtitulo={producto.clave}
+                  portada={<ProductoMiniatura key={producto.imagen} imagen={producto.imagen} nombre={producto.nombre} portada />}
+                  insignias={<EstadoProductoInsignia estado={producto.estado} />}
+                  datos={[
+                    { etiqueta: 'Categoría', valor: producto.categoria },
+                    { etiqueta: 'Marca', valor: producto.marca },
+                    { etiqueta: 'Variantes', valor: producto.variantes.length },
+                    { etiqueta: 'Existencia', valor: <span className={producto.existencias === 0 ? estilos.sinStock : undefined}>{producto.existencias} pzas</span> },
+                    { etiqueta: 'Base / May. / Dist.', valor: <span className={estilos.preciosCelda}>{formatearPrecios(producto.precios)}</span>, ancho: 'completo' },
+                  ]}
+                  acciones={<>
+                    {alEditar && <Boton variante="fantasma" icono={<Icono nombre="pencil" tamano={16} />} aria-label={`Editar ${producto.nombre}`}
+                      onClick={() => alEditar(producto.idProducto, vm.consulta())}>Editar</Boton>}
+                    <Boton variante="fantasma" icono={<Icono nombre="archive" tamano={16} />} aria-label={`Dar de baja ${producto.nombre}`}
+                      disabled={!bajaProductoModel || baja.confirmando || producto.estado === 'INACTIVO'} onClick={() => baja.solicitarBaja(producto)}>
+                      Dar de baja
+                    </Boton>
+                  </>} />
+              ))}
+            </RejillaTarjetas>
             <footer className={estilos.paginacion}><p aria-live="polite">Mostrando {visibles.length ? inicio + 1 : 0}–{inicio + visibles.length}</p>
               <div><button type="button" className={estilos.botonIcono} aria-label="Página anterior" disabled={vm.pagina === 0 || vm.cargando} onClick={() => { void vm.cambiarPagina(vm.pagina - 1) }}><Icono nombre="chevron-left" tamano={16} /></button>
                 <button type="button" className={estilos.botonIcono} aria-label="Página siguiente" disabled={!vm.hayMas || vm.cargando} onClick={() => { void vm.cambiarPagina(vm.pagina + 1) }}><Icono nombre="chevron-right" tamano={16} /></button></div>

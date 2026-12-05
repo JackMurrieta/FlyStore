@@ -1,5 +1,6 @@
 /**
- * Alta o edición de un slide del carrusel o de una tarjeta promocional.
+ * Alta o edición de un slide del carrusel o de una tarjeta promocional. Un slide puede llevar una
+ * foto para celular; sin ella la tienda muestra la foto completa con relleno desenfocado.
  */
 
 import { useState, type FormEvent } from 'react'
@@ -7,7 +8,7 @@ import { Aviso, Boton, Campo, Dialogo } from '@compartido/ui'
 import { SelectorImagen } from '@compartido/ui/admin'
 import admin from '@compartido/ui/admin/admin.module.css'
 import type { BannerTs, BorradorBannerTs, UbicacionBannerTs } from '../../dominio/ContenidoAdminTs'
-import { LIMITES_BANNER, MAX_TEXTO_BOTON, aBorradorBanner, sinErrores, type ErroresBanner } from '../../dominio/ReglasContenido'
+import { ANCHO_CELULAR, LIMITES_BANNER, MAX_TEXTO_BOTON, aBorradorBanner, sinErrores, type ErroresBanner } from '../../dominio/ReglasContenido'
 
 export interface DialogoBannerProps {
   readonly ubicacion: UbicacionBannerTs
@@ -46,9 +47,16 @@ export function DialogoBanner({ ubicacion, banner, guardando, error, validar, al
       <form className={admin.formulario} onSubmit={(e) => void enviar(e)} noValidate>
         {error && <Aviso tono="error">{error}</Aviso>}
         {esSlide && (
-          <SelectorImagen etiqueta="Foto del slide" panoramica urlActual={banner?.imagenUrl ?? null} archivo={borrador.imagen}
-            alElegir={(imagen) => cambiar({ imagen })} error={errores.imagen}
-            ayuda="Horizontal, de al menos 1600 px de ancho. JPG, PNG o WEBP de hasta 5 MB." />
+          <div className={admin.dosColumnas}>
+            <SelectorImagen etiqueta="Foto para computadora" panoramica urlActual={banner?.imagenUrl ?? null} archivo={borrador.imagen}
+              alElegir={(imagen) => cambiar({ imagen })} error={errores.imagen}
+              ayuda="Horizontal, 1600 × 600 px o más. JPG, PNG o WEBP de hasta 5 MB." />
+            <SelectorImagen etiqueta="Foto para celular (opcional)"
+              urlActual={borrador.quitarImagenMovil ? null : banner?.imagenMovilUrl ?? null} archivo={borrador.imagenMovil}
+              alElegir={(imagenMovil) => cambiar({ imagenMovil, quitarImagenMovil: false })}
+              alQuitar={() => cambiar({ quitarImagenMovil: true })} error={errores.imagenMovil}
+              ayuda={`Cuadrada, 1080 × 1080 px. Se usa en pantallas de menos de ${ANCHO_CELULAR} px; sin ella se muestra la foto completa con los bordes desenfocados.`} />
+          </div>
         )}
         <Campo etiqueta={esSlide ? 'Título (opcional)' : 'Título'} value={borrador.titulo} maxLength={limites.maxTitulo}
           onChange={(e) => cambiar({ titulo: e.target.value })} error={errores.titulo}

@@ -30,7 +30,7 @@
 .tabla td { text-align: left; padding: 12px 10px; border-top: 1px solid var(--fly-borde); }
 .tabla th:first-child, .tabla td:first-child { padding-left: 20px; }
 .tabla th:last-child, .tabla td:last-child { padding-right: 20px; text-align: right; }
-.tabla td:nth-child(5), .preciosCelda { white-space: nowrap; }
+.tabla td:nth-child(5) { white-space: nowrap; }
 .productoCelda { display: flex; align-items: center; gap: 10px; min-width: 200px; max-width: 300px; }
 .productoCelda > div { min-width: 0; }
 .productoCelda p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

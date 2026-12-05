@@ -1,0 +1,45 @@
+/**
+ * ImagenAdaptable: foto principal en pantallas grandes; en celular (menos de 768 px) la foto de celular
+ * o, si no hay, la principal completa sobre un relleno desenfocado de sí misma.
+ */
+
+.imagen {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background-color: var(--fly-superficie);
+}
+
+.relleno,
+.foto {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-image: var(--fly-imagen);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* El relleno solo se usa en celular cuando no hay foto propia */
+.relleno {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .imagen[data-movil='propia'] .foto {
+    background-image: var(--fly-imagen-movil);
+  }
+
+  .imagen[data-movil='completa'] .relleno {
+    display: block;
+    inset: -24px;
+    filter: blur(22px) brightness(0.62) saturate(1.15);
+    transform: scale(1.08);
+  }
+
+  .imagen[data-movil='completa'] .foto {
+    background-size: contain;
+  }
+}

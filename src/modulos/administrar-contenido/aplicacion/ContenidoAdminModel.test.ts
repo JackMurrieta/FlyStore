@@ -5,7 +5,7 @@ import { TEXTOS_VACIOS, type BannerTs } from '../dominio/ContenidoAdminTs'
 import { ContenidoAdminModel } from './ContenidoAdminModel'
 
 const slide = (id: number, orden: number): BannerTs => ({
-  id, ubicacion: 'CARRUSEL', titulo: `Slide ${id}`, subtitulo: '', textoBoton: '', enlace: '', imagenUrl: `/carrusel/${id}.webp`, orden, activo: true,
+  id, ubicacion: 'CARRUSEL', titulo: `Slide ${id}`, subtitulo: '', textoBoton: '', enlace: '', imagenUrl: `/carrusel/${id}.webp`, imagenMovilUrl: null, orden, activo: true,
 })
 
 function servicio(cambios: Partial<IContenidoAdminService> = {}): IContenidoAdminService {
@@ -17,6 +17,8 @@ function servicio(cambios: Partial<IContenidoAdminService> = {}): IContenidoAdmi
     obtenerTextos: vi.fn(async () => ({ ...TEXTOS_VACIOS, 'contacto.ciudad': 'Obregón' })),
     guardarTextos: vi.fn(async (c) => ({ ...TEXTOS_VACIOS, 'contacto.ciudad': 'Obregón', ...c })),
     buscarProductos: vi.fn(async () => []),
+    listarLineas: vi.fn(async () => [{ id: 2, clave: 'caps', nombre: 'CAPS', titulo: '', descripcion: '', imagenUrl: null, imagenMovilUrl: null }]),
+    editarLinea: vi.fn(async (id, b) => ({ id, clave: 'caps', nombre: 'CAPS', titulo: b.titulo, descripcion: b.descripcion, imagenUrl: null, imagenMovilUrl: null })),
     ...cambios,
   }
 }
@@ -35,7 +37,7 @@ describe('ContenidoAdminModel', () => {
   it('no llama al backend si el slide no es válido', async () => {
     const api = servicio()
     const modelo = new ContenidoAdminModel(api)
-    expect(await modelo.guardarBanner('CARRUSEL', null, { titulo: '', subtitulo: '', textoBoton: '', enlace: '', activo: true, imagen: null })).toBe(false)
+    expect(await modelo.guardarBanner('CARRUSEL', null, { titulo: '', subtitulo: '', textoBoton: '', enlace: '', activo: true, imagen: null, imagenMovil: null, quitarImagenMovil: false })).toBe(false)
     expect(api.crearBanner).not.toHaveBeenCalled()
   })
 
@@ -50,5 +52,17 @@ describe('ContenidoAdminModel', () => {
     api.guardarTextos = vi.fn().mockRejectedValue(new ErrorApi('Escribe un correo válido', 'VALIDACION', 'DATOS_INVALIDOS', undefined, 400))
     await modelo.guardarTextos({ ...modelo.obtenerEstado().textos, 'contacto.correo': 'a@b.mx' })
     expect(modelo.obtenerEstado().error).toBe('Escribe un correo válido')
+  })
+
+  it('guarda la tarjeta de una línea y valida el largo de sus textos', async () => {
+    const api = servicio()
+    const modelo = new ContenidoAdminModel(api)
+    await modelo.cargar()
+    const caps = modelo.obtenerEstado().lineas[0]!
+    const borrador = { titulo: 'x'.repeat(41), descripcion: '', imagen: null, imagenMovil: null, quitarImagen: false, quitarImagenMovil: false }
+    expect(await modelo.guardarLinea(caps, borrador)).toBe(false)
+    expect(api.editarLinea).not.toHaveBeenCalled()
+    expect(await modelo.guardarLinea(caps, { ...borrador, titulo: 'Gorras', descripcion: 'Snapback y fitted' })).toBe(true)
+    expect(modelo.obtenerEstado().lineas[0]).toMatchObject({ titulo: 'Gorras', descripcion: 'Snapback y fitted' })
   })
 })

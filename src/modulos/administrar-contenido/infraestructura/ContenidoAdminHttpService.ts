@@ -1,6 +1,7 @@
 /**
  * Adaptador HTTP del contenido del sitio (panel). Los banners se guardan en multipart: parte
- * «banner» (JSON) y parte opcional «imagen» (foto del slide).
+ * «banner» (JSON) y partes opcionales «imagen» e «imagen_movil» (fotos del slide). Las tarjetas de las
+ * líneas igual: parte «linea» (JSON) y fotos opcionales.
  */
 
 import type { HttpClient } from '@infraestructura/http/HttpClient'
@@ -9,10 +10,10 @@ import { buscarProductosReferencia } from '@infraestructura/http/productosRefere
 import type { ProductoReferenciaTs } from '@compartido/tipos/ProductoReferenciaTs'
 import type { IContenidoAdminService } from '../dominio/puertos/IContenidoAdminService'
 import type {
-  BannerTs, BorradorBannerTs, BorradorSeccionTs, CambiosSeccionTs, ClaveTextoTs, SeccionInicioAdminTs, TextosSitioTs,
-  UbicacionBannerTs,
+  BannerTs, BorradorBannerTs, BorradorLineaTs, BorradorSeccionTs, CambiosSeccionTs, ClaveTextoTs, LineaAdminTs,
+  SeccionInicioAdminTs, TextosSitioTs, UbicacionBannerTs,
 } from '../dominio/ContenidoAdminTs'
-import type { BannerDTO, SeccionInicioAdminDTO, TextosSitioDTO } from '../aplicacion/dto/ContenidoAdminDTO'
+import type { BannerDTO, LineaInicioDTO, SeccionInicioAdminDTO, TextosSitioDTO } from '../aplicacion/dto/ContenidoAdminDTO'
 import { ContenidoAdminMapper } from '../aplicacion/mappers/ContenidoAdminMapper'
 
 export class ContenidoAdminHttpService implements IContenidoAdminService {
@@ -43,6 +44,18 @@ export class ContenidoAdminHttpService implements IContenidoAdminService {
   async ordenarBanners(ubicacion: UbicacionBannerTs, ids: readonly number[]): Promise<BannerTs[]> {
     return (await this.http.put<BannerDTO[]>(endpoints.adminContenido.ordenBanners(ubicacion), { ids }))
       .map(ContenidoAdminMapper.aBannerTs)
+  }
+
+  async listarLineas(): Promise<LineaAdminTs[]> {
+    return (await this.http.get<LineaInicioDTO[]>(endpoints.adminContenido.lineas())).map(ContenidoAdminMapper.aLineaTs)
+  }
+
+  async editarLinea(idCategoria: number, borrador: BorradorLineaTs): Promise<LineaAdminTs> {
+    const form = new FormData()
+    form.append('linea', new Blob([JSON.stringify(ContenidoAdminMapper.aPeticionLinea(borrador))], { type: 'application/json' }), 'linea.json')
+    if (borrador.imagen) form.append('imagen', borrador.imagen, borrador.imagen.name)
+    if (borrador.imagenMovil) form.append('imagen_movil', borrador.imagenMovil, borrador.imagenMovil.name)
+    return ContenidoAdminMapper.aLineaTs(await this.http.put<LineaInicioDTO>(endpoints.adminContenido.linea(idCategoria), form))
   }
 
   async listarSecciones(): Promise<SeccionInicioAdminTs[]> {
@@ -86,5 +99,6 @@ function formularioBanner(borrador: BorradorBannerTs, ubicacion: UbicacionBanner
   form.append('banner', new Blob([JSON.stringify(ContenidoAdminMapper.aPeticionBanner(borrador, ubicacion))],
     { type: 'application/json' }), 'banner.json')
   if (borrador.imagen) form.append('imagen', borrador.imagen, borrador.imagen.name)
+  if (borrador.imagenMovil) form.append('imagen_movil', borrador.imagenMovil, borrador.imagenMovil.name)
   return form
 }

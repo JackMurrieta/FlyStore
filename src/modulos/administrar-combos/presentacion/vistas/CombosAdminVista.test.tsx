@@ -72,7 +72,7 @@ describe('Combos (panel)', () => {
       nombre: 'Kit invierno', precio: '250', piezas: [expect.objectContaining({ varianteProductoId: 10, cantidad: 2 })],
     })))
     expect(await screen.findByText('Combo «Kit invierno» creado.')).toBeInTheDocument()
-    expect(screen.getByRole('cell', { name: /Kit invierno/ })).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: /combos/ })).getByText('Kit invierno')).toBeInTheDocument()
   })
 
   it('con pedidos registrados la baja solo lo desactiva', async () => {
