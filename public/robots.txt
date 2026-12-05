@@ -1,0 +1,23 @@
+# robots.txt de FlyStore (va en public/robots.txt)
+# Permite rastrear la tienda y bloquea las páginas privadas o sin valor para buscadores.
+
+User-agent: *
+Allow: /
+
+# Cuenta y sesión
+Disallow: /iniciar-sesion
+Disallow: /registro
+Disallow: /perfil
+Disallow: /mis-pedidos
+
+# Compra
+Disallow: /carrito
+Disallow: /pedido
+
+# Resultados de búsqueda interna
+Disallow: /buscar
+
+# Panel de administración
+Disallow: /admin
+
+Sitemap: https://flystore.mx/sitemap.xml
