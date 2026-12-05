@@ -5,13 +5,14 @@
 
 import { Aviso, Boton, Dialogo, Icono, Texto } from '@compartido/ui'
 import { TIPO_PRECIO_MIXTO, TipoPrecio } from '../../dominio/TipoPrecio'
+import type { LineaCarritoTs } from '../../dominio/CarritoTs'
 import { useCarrito } from '../hooks/useCarrito'
 import { useNavegacionVenta } from '../hooks/useNavegacionVenta'
 import { EstadoCarga, PaginaVenta } from '../componentes/PaginaVenta'
 import { LineaCarrito } from '../componentes/LineaCarrito'
 import { ResumenCarrito } from '../componentes/ResumenCarrito'
 import { FotoProducto } from '../componentes/Elementos'
-import { formatearMonto, piezas, productos } from '../formato'
+import { combos, formatearMonto, piezas, piezasDeLinea, productos } from '../formato'
 import estilos from '../componentes/venta.module.css'
 
 export default function CarritoView() {
@@ -20,8 +21,7 @@ export default function CarritoView() {
   const { carrito, lineaPorEliminar } = carritoVm
 
   const continuarConCompra = () => void navegacion.irDatosEntrega()
-  const cambiarCantidad = (varianteProductoId: number, cantidad: number) =>
-    void carritoVm.actualizarCantidad(varianteProductoId, cantidad)
+  const cambiarCantidad = (linea: LineaCarritoTs, cantidad: number) => void carritoVm.actualizarCantidad(linea, cantidad)
   const aplicarCodigoDescuento = () => void carritoVm.aplicarCodigoDescuento(carritoVm.codigoCapturado)
 
   if (carritoVm.cargando) {
@@ -64,6 +64,11 @@ export default function CarritoView() {
       <div className={estilos.columnas}>
         <div className={estilos.principal}>
           {carritoVm.error && <Aviso tono="error" titulo="Ajusta tu carrito para continuar">{carritoVm.error.mensaje}</Aviso>}
+          {!carritoVm.error && carrito.combosNoDisponibles > 0 && (
+            <Aviso tono="advertencia" titulo={carrito.combosNoDisponibles === 1 ? 'Un combo ya no está disponible' : 'Algunos combos ya no están disponibles'}>
+              Quítalo de tu carrito para continuar con tu compra.
+            </Aviso>
+          )}
           {!carritoVm.error && mixto && (
             <Aviso tono="info" titulo="Precio por producto">
               Tus productos quedaron en esquemas distintos: cada uno se cobra según las piezas que llevas de él.
@@ -95,14 +100,14 @@ export default function CarritoView() {
         </div>
         <div className={estilos.lateral}>
           <ResumenCarrito carrito={carrito} codigo={carritoVm.codigoCapturado} errorCodigo={carritoVm.errorCodigo}
-            actualizando={carritoVm.actualizando} continuando={navegacion.navegando}
+            actualizando={carritoVm.actualizando || carrito.combosNoDisponibles > 0} continuando={navegacion.navegando}
             capturarCodigo={carritoVm.capturarCodigo} aplicarCodigoDescuento={aplicarCodigoDescuento}
             continuarConCompra={continuarConCompra} seguirComprando={navegacion.irCatalogo} />
         </div>
       </div>
 
       <Dialogo abierto={Boolean(lineaPorEliminar)} alCerrar={carritoVm.cancelarEliminar}
-        titulo="¿Eliminar este producto?" icono="trash" tonoIcono="peligro" alineacion="izquierda">
+        titulo={lineaPorEliminar?.combo ? '¿Eliminar este combo?' : '¿Eliminar este producto?'} icono="trash" tonoIcono="peligro" alineacion="izquierda">
         {lineaPorEliminar && (
           <div className={estilos.principal}>
             <Texto variante="cuerpo" como="p" tono="secundario">
@@ -113,12 +118,12 @@ export default function CarritoView() {
               <div>
                 <Texto variante="etiqueta-fuerte">{lineaPorEliminar.nombre}</Texto>
                 <Texto variante="mini" tono="secundario">
-                  {piezas(lineaPorEliminar.cantidad)} · {formatearMonto(lineaPorEliminar.subtotal)}
+                  {lineaPorEliminar.combo ? combos(lineaPorEliminar.cantidad) : piezas(lineaPorEliminar.cantidad)} · {formatearMonto(lineaPorEliminar.subtotal)}
                 </Texto>
               </div>
             </div>
             <Aviso tono="advertencia">
-              Al quitarlo tendrás {piezas(carrito.totalPiezas - lineaPorEliminar.cantidad)} en tu carrito.
+              Al quitarlo tendrás {piezas(carrito.totalPiezas - piezasDeLinea(lineaPorEliminar))} en tu carrito.
             </Aviso>
             <div className={estilos.acciones}>
               <span className={estilos.espaciador} />

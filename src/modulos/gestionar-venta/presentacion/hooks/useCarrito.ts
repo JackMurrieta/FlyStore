@@ -27,9 +27,11 @@ export function useCarrito() {
     void cargarCarrito()
   }, [cargarCarrito])
 
-  /** Alt1, mensaje 2. */
-  const actualizarCantidad = (varianteProductoId: number, cantidad: number): Promise<CarritoTs | null> =>
-    modelo.actualizarCantidad(varianteProductoId, cantidad)
+  /** Alt1, mensaje 2. En una línea de combo cambia cuántos combos hay. */
+  const actualizarCantidad = (linea: LineaCarritoTs, cantidad: number): Promise<CarritoTs | null> =>
+    linea.combo
+      ? modelo.actualizarCantidadCombo(linea.combo.comboId ?? 0, cantidad)
+      : modelo.actualizarCantidad(linea.varianteProductoId ?? 0, cantidad)
 
   /** Alt2, mensaje 2. Si se aplica, limpia el campo para canjear otro código. */
   const aplicarCodigoDescuento = async (codigo: string): Promise<CarritoTs | null> => {
@@ -43,10 +45,10 @@ export function useCarrito() {
     modelo.limpiarErrorCodigo()
   }
 
-  /** S1 · Eliminar producto: primero confirma; quitar = cantidad 0. */
+  /** S1 · Eliminar producto o combo: primero confirma; quitar = cantidad 0. */
   const confirmarEliminar = async () => {
     if (!lineaPorEliminar) return
-    const carrito = await modelo.actualizarCantidad(lineaPorEliminar.varianteProductoId, 0)
+    const carrito = await modelo.quitarLinea(lineaPorEliminar)
     if (carrito) setLineaPorEliminar(null)
   }
 

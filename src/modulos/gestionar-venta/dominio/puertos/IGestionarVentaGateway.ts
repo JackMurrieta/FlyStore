@@ -6,6 +6,7 @@ import type { RespuestaValidacionComprobanteDTO } from '../../aplicacion/dto/Res
 import type { ActualizarCantidadPeticionDTO } from '../../aplicacion/dto/ActualizarCantidadPeticionDTO'
 import type { AplicarCodigoPeticionDTO } from '../../aplicacion/dto/AplicarCodigoPeticionDTO'
 import type { AgregarAlCarritoPeticionDTO } from '../../aplicacion/dto/AgregarAlCarritoPeticionDTO'
+import type { ComboCarritoPeticionDTO } from '../../aplicacion/dto/ComboCarritoPeticionDTO'
 
 /**
  * Puerto único del CU-02 hacia el backend (los controllers del backend funcionan como BFF).
@@ -37,6 +38,10 @@ export interface IGestionarVentaGateway {
   actualizarCantidad(dto: ActualizarCantidadPeticionDTO): Promise<PedidoVentaDTO>
   /** Alt2, mensaje 4. */
   aplicarCodigoDescuento(dto: AplicarCodigoPeticionDTO): Promise<PedidoVentaDTO>
+  /** Combos: agrega combos al carrito (lo crea si no existe). 401 sin sesión, 400 si el combo ya no está a la venta o no hay stock. */
+  agregarComboAlCarrito(dto: ComboCarritoPeticionDTO): Promise<PedidoVentaDTO>
+  /** Combos: cambia cuántos combos hay; 0 lo quita. */
+  actualizarCantidadCombo(dto: ComboCarritoPeticionDTO): Promise<PedidoVentaDTO>
 
   // ── S6 «Mis pedidos» (subir el comprobante después) ──
   /** Pedidos registrados del cliente, del más reciente al más antiguo. No incluye el carrito. */

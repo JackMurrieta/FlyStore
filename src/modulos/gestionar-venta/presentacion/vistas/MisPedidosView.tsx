@@ -21,11 +21,12 @@ import { EstadoCarga, PaginaVenta } from '../componentes/PaginaVenta'
 import { ComprobantePago } from '../componentes/ComprobantePago'
 import { DialogoCancelarPedido } from '../componentes/DialogoCancelarPedido'
 import { DialogoRecibo } from '../componentes/DialogoRecibo'
-import { Divisor, FilaResumen, FotoProducto, InsigniaEstado } from '../componentes/Elementos'
+import { Divisor, FilaResumen, InsigniaEstado } from '../componentes/Elementos'
 import {
-  formatearFechaCorta, formatearFechaLimite, formatearMonto, formatearMontoExacto, formatearTotal, piezas, productos,
+  formatearFechaCorta, formatearFechaLimite, formatearMonto, formatearMontoExacto, formatearTotal, productos,
 } from '../formato'
 import estilos from '../componentes/venta.module.css'
+import { ArticuloPedido } from '../componentes/ArticuloPedido'
 
 export default function MisPedidosView() {
   const vm = useMisPedidos()
@@ -133,18 +134,7 @@ function DetallePedido({ vm, pedido }: { readonly vm: VistaModelo; readonly pedi
       )}
 
       <ul className={estilos.articulosDetalle}>
-        {pedido.articulos.map((articulo) => (
-          <li key={articulo.idDetalle} className={estilos.articulo}>
-            <FotoProducto url={articulo.imagenUrl} alt="" tamano={48} />
-            <div>
-              <Texto variante="etiqueta">{articulo.nombre}</Texto>
-              <Texto variante="mini" tono="secundario">
-                {piezas(articulo.cantidad, true)} · {formatearMonto(articulo.precioFinal)} c/u
-              </Texto>
-            </div>
-            <Texto variante="etiqueta-fuerte">{formatearMonto(articulo.subtotal)}</Texto>
-          </li>
-        ))}
+        {pedido.articulos.map((articulo) => <ArticuloPedido key={articulo.idDetalle} articulo={articulo} />)}
       </ul>
 
       <div className={estilos.acciones}>

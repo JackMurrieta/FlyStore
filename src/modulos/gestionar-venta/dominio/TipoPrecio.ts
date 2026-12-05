@@ -15,5 +15,8 @@ export type TipoPrecio = (typeof TipoPrecio)[keyof typeof TipoPrecio]
  */
 export const TIPO_PRECIO_MIXTO = 'MIXTO'
 
+/** Línea de combo: precio fijo del combo, fuera de los esquemas por volumen. Nunca es el esquema del pedido. */
+export const TIPO_PRECIO_COMBO = 'COMBO'
+
 /** Esquema del pedido completo: uno de TipoPrecio o «MIXTO». */
 export type TipoPrecioAplicado = TipoPrecio | typeof TIPO_PRECIO_MIXTO

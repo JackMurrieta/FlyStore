@@ -7,11 +7,11 @@
 
 import type { ErrorTs } from '@compartido/tipos/ErrorTs'
 import type { PedidoVentaDTO } from '../dto/PedidoVentaDTO'
-import type { DetallePedidoDTO } from '../dto/DetallePedidoDTO'
+import type { DetallePedidoDTO, PiezaEnPedidoDTO } from '../dto/DetallePedidoDTO'
 import type { DatosEntregaDTO } from '../dto/DatosEntregaDTO'
 import type { DatosBancariosDTO } from '../dto/DatosBancariosDTO'
 import type { MetodoPagoDTO } from '../dto/MetodoPagoDTO'
-import type { CarritoTs, DescuentoCodigoTs, EsquemaPrecioTs, LineaCarritoTs } from '../../dominio/CarritoTs'
+import type { CarritoTs, DescuentoCodigoTs, EsquemaPrecioTs, LineaCarritoTs, PiezaComboTs } from '../../dominio/CarritoTs'
 import type { InformacionPedidoTs } from '../../dominio/InformacionPedidoTs'
 import type { DatosEntregaTs } from '../../dominio/DatosEntregaTs'
 import type { DatosBancariosTs } from '../../dominio/DatosBancariosTs'
@@ -20,7 +20,7 @@ import type { EstadoPedidoTs } from '../../dominio/EstadoVenta'
 import { EstadoVenta } from '../../dominio/EstadoVenta'
 import { TipoPago } from '../../dominio/TipoPago'
 import type { TipoPrecioAplicado } from '../../dominio/TipoPrecio'
-import { TIPO_PRECIO_MIXTO, TipoPrecio } from '../../dominio/TipoPrecio'
+import { TIPO_PRECIO_COMBO, TIPO_PRECIO_MIXTO, TipoPrecio } from '../../dominio/TipoPrecio'
 import { HORAS_LIMITE_PAGO, soloDigitos } from '../../dominio/ReglasVenta'
 
 const ETIQUETAS_ESQUEMA: Record<TipoPrecioAplicado, string> = {
@@ -61,6 +61,7 @@ export class PedidoVentaMapper {
       descuentosCodigo: PedidoVentaMapper.convertirDescuentosCodigo(dto.detalles),
       total: dto.total,
       vacio: lineas.length === 0,
+      combosNoDisponibles: lineas.filter((linea) => linea.combo && !linea.combo.disponible).length,
     }
   }
 
@@ -76,6 +77,14 @@ export class PedidoVentaMapper {
         cantidad: detalle.cantidad,
         precioFinal: detalle.precioUnitario - detalle.descuentoUnitario,
         subtotal: detalle.subtotal,
+        piezasCombo: detalle.combo
+          ? detalle.combo.piezas.map((pieza) => ({
+              nombre: pieza.productoNombre,
+              descripcionVariante: PedidoVentaMapper.describirVariante(pieza.tipoTalla, pieza.talla, pieza.color),
+              imagenUrl: pieza.imagenUrl,
+              cantidad: pieza.cantidadPorCombo * detalle.cantidad,
+            }))
+          : null,
       })),
       totalProductos: dto.detalles.length,
       totalPiezas: dto.totalPiezas,
@@ -182,21 +191,61 @@ export class PedidoVentaMapper {
     return { mensaje: mensajePorDefecto, tipo: 'desconocido' }
   }
 
+  /** «Talla: M · Color: Negro». */
+  private static describirVariante(tipoTalla: string | null, talla: string | null, color: string | null): string {
+    const partes = [`${tipoTalla || 'Talla'}: ${talla || 'Única'}`]
+    if (color) partes.push(`Color: ${color}`)
+    return partes.join(' · ')
+  }
+
+  private static convertirPiezaCombo(pieza: PiezaEnPedidoDTO, combos: number): PiezaComboTs {
+    return {
+      varianteProductoId: pieza.varianteProductoId,
+      marca: pieza.marca,
+      nombre: pieza.productoNombre,
+      descripcionVariante: PedidoVentaMapper.describirVariante(pieza.tipoTalla, pieza.talla, pieza.color),
+      imagenUrl: pieza.imagenUrl,
+      cantidadPorCombo: pieza.cantidadPorCombo,
+      cantidadTotal: pieza.cantidadPorCombo * combos,
+    }
+  }
+
   private static convertirDetalleALineaCarritoTs(detalle: DetallePedidoDTO): LineaCarritoTs {
     const precioFinal = detalle.precioUnitario - detalle.descuentoUnitario
-    const variante = [`${detalle.tipoTalla || 'Talla'}: ${detalle.talla}`]
-    if (detalle.color) variante.push(`Color: ${detalle.color}`)
+    if (detalle.combo) {
+      const piezasCombo = detalle.combo.piezas.map((pieza) => PedidoVentaMapper.convertirPiezaCombo(pieza, detalle.cantidad))
+      const totalPiezas = piezasCombo.reduce((suma, pieza) => suma + pieza.cantidadPorCombo, 0)
+      return {
+        idDetalle: detalle.id,
+        varianteProductoId: null,
+        marca: 'Combo',
+        nombre: detalle.productoNombre,
+        descripcionVariante: `${totalPiezas} ${totalPiezas === 1 ? 'pieza' : 'piezas'} por combo`,
+        imagenUrl: detalle.imagenUrl,
+        cantidad: detalle.cantidad,
+        existencia: detalle.existencia,
+        tipoPrecio: TipoPrecio.BASE,
+        etiquetaEsquema: 'Combo',
+        precioEsquema: detalle.precioUnitario,
+        precioFinal,
+        subtotalSinCodigo: detalle.precioUnitario * detalle.cantidad,
+        subtotal: detalle.subtotal,
+        codigoDescuento: null,
+        combo: { comboId: detalle.combo.comboId, disponible: detalle.combo.disponible, piezas: piezasCombo },
+      }
+    }
+    const tipoPrecio = detalle.tipoPrecio === TIPO_PRECIO_COMBO ? TipoPrecio.BASE : detalle.tipoPrecio
     return {
       idDetalle: detalle.id,
       varianteProductoId: detalle.varianteProductoId,
       marca: detalle.marca,
       nombre: detalle.productoNombre,
-      descripcionVariante: variante.join(' · '),
+      descripcionVariante: PedidoVentaMapper.describirVariante(detalle.tipoTalla, detalle.talla, detalle.color),
       imagenUrl: detalle.imagenUrl,
       cantidad: detalle.cantidad,
       existencia: detalle.existencia,
-      tipoPrecio: detalle.tipoPrecio,
-      etiquetaEsquema: ETIQUETAS_ESQUEMA[detalle.tipoPrecio] ?? detalle.tipoPrecio,
+      tipoPrecio,
+      etiquetaEsquema: ETIQUETAS_ESQUEMA[tipoPrecio] ?? tipoPrecio,
       precioEsquema: detalle.precioUnitario,
       precioFinal,
       subtotalSinCodigo: detalle.precioUnitario * detalle.cantidad,
@@ -208,6 +257,7 @@ export class PedidoVentaMapper {
             montoDescuento: detalle.codigoDescuento.montoDescuento,
           }
         : null,
+      combo: null,
     }
   }
 

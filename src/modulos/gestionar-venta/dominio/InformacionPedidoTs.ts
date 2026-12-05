@@ -2,13 +2,24 @@ import type { TipoPago } from './TipoPago'
 import type { EstadoPedidoTs } from './EstadoVenta'
 import type { DescuentoCodigoTs } from './CarritoTs'
 
+/** Producto dentro de un combo del pedido, con la cantidad total que se entrega. */
+export interface PiezaArticuloTs {
+  readonly nombre: string
+  readonly descripcionVariante: string
+  readonly imagenUrl: string | null
+  readonly cantidad: number
+}
+
 export interface ArticuloPedidoTs {
   readonly idDetalle: number
   readonly nombre: string
   readonly imagenUrl: string | null
+  /** Piezas, o combos si {@link piezasCombo} no es null. */
   readonly cantidad: number
   readonly precioFinal: number
   readonly subtotal: number
+  /** Solo en combos: sus productos por separado. */
+  readonly piezasCombo: readonly PiezaArticuloTs[] | null
 }
 
 /** Resumen del pedido para el panel «Tu pedido», la confirmación y el ticket. */

@@ -10,9 +10,10 @@ import { useConfirmarPedido } from '../hooks/useConfirmarPedido'
 import { useNavegacionVenta } from '../hooks/useNavegacionVenta'
 import { useModelosVenta } from '../ModelosVentaContext'
 import { PaginaVenta } from '../componentes/PaginaVenta'
-import { Divisor, FilaResumen, FotoProducto, InsigniaEstado, Tarjeta } from '../componentes/Elementos'
+import { Divisor, FilaResumen, InsigniaEstado, Tarjeta } from '../componentes/Elementos'
 import { etiquetaAhorro, formatearDescuento, formatearFechaLimite, formatearMonto, formatearTotal, piezas, productos } from '../formato'
 import estilos from '../componentes/venta.module.css'
+import { ArticuloPedido } from '../componentes/ArticuloPedido'
 
 export default function ConfirmarPedidoView() {
   const confirmacion = useConfirmarPedido()
@@ -42,16 +43,7 @@ export default function ConfirmarPedidoView() {
             subtitulo={`${productos(pedido.totalProductos)} · ${piezas(pedido.totalPiezas)} · esquema ${pedido.etiquetaEsquema}`}
             accion={editar('Editar carrito', navegacion.irCarrito, 'Editar carrito')}>
             <ul className={estilos.articulos}>
-              {pedido.articulos.map((articulo) => (
-                <li key={articulo.idDetalle} className={estilos.articulo}>
-                  <FotoProducto url={articulo.imagenUrl} alt="" tamano={48} />
-                  <div>
-                    <Texto variante="etiqueta">{articulo.nombre}</Texto>
-                    <Texto variante="mini" tono="secundario">{piezas(articulo.cantidad, true)} · {formatearMonto(articulo.precioFinal)} c/u</Texto>
-                  </div>
-                  <Texto variante="etiqueta-fuerte">{formatearMonto(articulo.subtotal)}</Texto>
-                </li>
-              ))}
+              {pedido.articulos.map((articulo) => <ArticuloPedido key={articulo.idDetalle} articulo={articulo} />)}
             </ul>
           </Tarjeta>
           <div className={estilos.dosColumnas}>

@@ -88,7 +88,14 @@ export function TicketPedido({ pedido, cliente, ref }: Props) {
                         ? <img src={articulo.imagenUrl} alt="" />
                         : <Icono nombre="package" tamano={22} />}
                     </span>
-                    <span className={estilos.nombreProducto}>{articulo.nombre}</span>
+                    <span className={estilos.nombreProducto}>
+                      {articulo.piezasCombo ? `Combo · ${articulo.nombre}` : articulo.nombre}
+                      {articulo.piezasCombo && (
+                        <span className={estilos.piezasCombo}>
+                          {articulo.piezasCombo.map((pieza) => `${pieza.cantidad}× ${pieza.nombre} (${pieza.descripcionVariante})`).join(' · ')}
+                        </span>
+                      )}
+                    </span>
                   </div>
                 </td>
                 <td className={estilos.centro}>{articulo.cantidad}</td>

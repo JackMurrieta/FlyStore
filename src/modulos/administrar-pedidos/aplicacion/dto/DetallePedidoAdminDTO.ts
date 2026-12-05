@@ -14,6 +14,8 @@ export interface LineaPedidoDTO {
   readonly cantidad: number
   readonly precio_unitario: number
   readonly subtotal: number
+  /** Solo en combos: piezas a preparar con su cantidad total. */
+  readonly piezas?: readonly { readonly producto: string; readonly talla: string | null; readonly cantidad: number }[] | null
 }
 
 export interface ComprobanteDTO {

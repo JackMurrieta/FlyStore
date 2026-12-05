@@ -21,7 +21,7 @@ import { useContadorCarrito } from '@compartido/carrito'
 import type { RolTs, UsuarioSesionTs } from '@compartido/sesion/ISesion'
 import { Texto } from '@compartido/ui/Texto'
 import { Icono, type NombreIcono } from '@compartido/ui/iconos/Icono'
-import { CATEGORIAS, RUTAS_AYUDA, RUTAS_CUENTA } from '@compartido/config/marca'
+import { CATEGORIAS, RUTA_COMBOS, RUTAS_AYUDA, RUTAS_CUENTA } from '@compartido/config/marca'
 import styles from './Header.module.css'
 
 interface EnlaceCuenta {
@@ -97,6 +97,7 @@ export function Header() {
               {categoria.nombre}
             </NavLink>
           ))}
+          <NavLink to={RUTA_COMBOS} className={styles.enlace}>COMBOS</NavLink>
         </nav>
 
         <Link to="/" className={styles.logo} aria-label="FlyStore, ir al inicio">
@@ -295,6 +296,11 @@ function PanelNavegacion({ id, usuario, productosCarrito, alCerrar, alSalir }: {
                 </NavLink>
               </li>
             ))}
+            <li>
+              <NavLink to={RUTA_COMBOS} className={styles.panelCategoria} onClick={alCerrar}>
+                COMBOS <Icono nombre="chevron-right" tamano={18} />
+              </NavLink>
+            </li>
           </ul>
         </nav>
 

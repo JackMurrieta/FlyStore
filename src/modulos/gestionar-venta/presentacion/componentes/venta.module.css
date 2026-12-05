@@ -289,3 +289,15 @@
   .enlaceWhatsapp:active { translate: 0 -3px; transition: translate 220ms var(--fly-motion-ease),scale 220ms var(--fly-motion-ease),rotate 220ms var(--fly-motion-ease),box-shadow 220ms,filter 220ms,text-underline-offset 220ms; }
   [data-fly-ticket-button]:active { translate: 4px 0; transition: translate 220ms var(--fly-motion-ease),scale 220ms var(--fly-motion-ease),rotate 220ms var(--fly-motion-ease),box-shadow 220ms,filter 220ms,text-underline-offset 220ms; }
 }
+
+/* Combo en el carrito: encabezado como una línea y sus productos por separado debajo. */
+.linea[data-combo='true'] { flex-wrap: wrap; }
+.insigniaCombo { display: inline-flex; }
+.piezasCombo { flex-basis: 100%; list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 12px 0 0 108px; border-top: 1px solid var(--fly-borde); }
+.piezaCombo { display: flex; align-items: center; gap: 12px; }
+.cantidadPieza { flex-shrink: 0; min-width: 40px; text-align: right; }
+.articuloPiezas { list-style: none; display: flex; flex-direction: column; gap: 4px; margin: 6px 0 0; padding: 0; }
+.articuloPiezas li { display: flex; gap: 6px; color: var(--fly-texto-2); }
+@media (max-width: 720px) {
+  .linea[data-combo='true'] .piezasCombo { grid-column: 1 / -1; padding-left: 0; }
+}

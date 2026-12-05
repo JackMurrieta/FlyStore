@@ -180,6 +180,10 @@ export const ventas = {
   detalles: () => `${API_BASE}/api/ventas/pedido-en-curso/detalles`,
   /** PATCH ActualizarCantidadPeticionDTO → PedidoVentaDTO */
   cantidad: () => `${API_BASE}/api/ventas/pedido-en-curso/cantidad`,
+  /** POST { comboId, cantidad } → PedidoVentaDTO. Agrega combos (crea el carrito si no existe). */
+  combos: () => `${API_BASE}/api/ventas/pedido-en-curso/combos`,
+  /** PATCH { comboId, cantidad } → PedidoVentaDTO; 0 quita el combo. */
+  cantidadCombo: () => `${API_BASE}/api/ventas/pedido-en-curso/combos/cantidad`,
   /** POST AplicarCodigoPeticionDTO → PedidoVentaDTO */
   codigoDescuento: () => `${API_BASE}/api/ventas/pedido-en-curso/codigo-descuento`,
   /** GET → DatosEntregaDTO */
@@ -268,6 +272,13 @@ export const adminMarcas = {
   marca: (id: number) => `${ADMIN}/marcas/${id}`,
 } as const
 
+export const adminCombos = {
+  /** GET → ComboAdminDTO[] · POST multipart («combo» JSON + «imagen») → 201 ComboAdminDTO */
+  lista: () => `${ADMIN}/combos`,
+  /** PUT multipart → ComboAdminDTO · DELETE → BajaComboDTO (borrado o desactivado si tiene pedidos) */
+  combo: (id: number) => `${ADMIN}/combos/${id}`,
+} as const
+
 export const adminSubcategorias = {
   /** GET → CategoriaSubcategoriasDTO[] (líneas con sus subcategorías) · POST → 201 SubcategoriaAdminDTO */
   lista: () => `${ADMIN}/subcategorias`,
@@ -316,4 +327,12 @@ export const contenido = {
   inicio: () => `${API_BASE}/api/contenido/inicio`,
   /** GET → TextosSitioDTO */
   sitio: () => `${API_BASE}/api/contenido/sitio`,
+} as const
+
+/** Combos a la venta (públicos). Agregarlos al carrito: ventas.combos. */
+export const combos = {
+  /** GET → ComboTiendaDTO[] (activos, vigentes y con piezas a la venta) */
+  lista: () => `${API_BASE}/api/contenido/combos`,
+  /** GET → ComboTiendaDTO · 404 si no existe o ya no está a la venta */
+  combo: (id: number) => `${API_BASE}/api/contenido/combos/${id}`,
 } as const

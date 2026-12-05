@@ -33,6 +33,8 @@ import { MarcasAdminModel } from '@modulos/administrar-marcas/aplicacion/MarcasA
 import { MarcasAdminHttpService } from '@modulos/administrar-marcas/infraestructura/MarcasAdminHttpService'
 import { SubcategoriasAdminModel } from '@modulos/administrar-subcategorias/aplicacion/SubcategoriasAdminModel'
 import { SubcategoriasAdminHttpService } from '@modulos/administrar-subcategorias/infraestructura/SubcategoriasAdminHttpService'
+import { CombosAdminModel } from '@modulos/administrar-combos/aplicacion/CombosAdminModel'
+import { CombosAdminHttpService } from '@modulos/administrar-combos/infraestructura/CombosAdminHttpService'
 import { CuentasBancariasModel } from '@modulos/configuracion-tienda/aplicacion/CuentasBancariasModel'
 import { CuentasBancariasHttpService } from '@modulos/configuracion-tienda/infraestructura/CuentasBancariasHttpService'
 import { CodigosDescuentoModel } from '@modulos/administrar-descuentos/aplicacion/CodigosDescuentoModel'
@@ -40,6 +42,9 @@ import { CodigosDescuentoHttpService } from '@modulos/administrar-descuentos/inf
 import { ContenidoAdminModel } from '@modulos/administrar-contenido/aplicacion/ContenidoAdminModel'
 import { ContenidoAdminHttpService } from '@modulos/administrar-contenido/infraestructura/ContenidoAdminHttpService'
 import { ContenidoSitioModel } from '@modulos/contenido-sitio/aplicacion/ContenidoSitioModel'
+import { crearModelosCombos, type ModelosCombos } from '@modulos/combos/aplicacion/ModelosCombos'
+import { CombosTiendaHttpService } from '@modulos/combos/infraestructura/CombosTiendaHttpService'
+import { ComboPendienteStorage } from '@modulos/combos/infraestructura/ComboPendienteStorage'
 import { ContenidoSitioHttpGateway } from '@modulos/contenido-sitio/infraestructura/ContenidoSitioHttpGateway'
 import { CatalogoHttpGateway } from '@modulos/consultar-catalogo/infraestructura/CatalogoHttpGateway'
 import { AgregadoPendienteStorage } from '@modulos/consultar-catalogo/infraestructura/AgregadoPendienteStorage'
@@ -82,6 +87,13 @@ class Contenedor {
     new AgregadoPendienteStorage(),
   )
 
+  /** Combos de la tienda: «Agregar al carrito» usa el modelo del pedido en curso del CU-02. */
+  public readonly modelosCombos: ModelosCombos = crearModelosCombos(
+    new CombosTiendaHttpService(this.http),
+    { agregar: async (idCombo, cantidad) => { await this.modelosVenta.pedidoEnCurso.agregarComboAlCarrito(idCombo, cantidad) } },
+    new ComboPendienteStorage(),
+  )
+
   public readonly pedidosAdminService = new PedidosAdminHttpService(this.http)
 
   /** Contenido del inicio y textos del pie que el personal edita en «Contenido del sitio». */
@@ -90,13 +102,14 @@ class Contenedor {
   /** Panel «Administrar tienda»: pendientes del Inicio y contador de la barra lateral. */
   public readonly modelosPanel: ModelosPanel = { resumen: new ResumenTiendaModel(new ResumenTiendaHttpGateway(this.http)) }
 
-  /** Secciones del panel: Clientes, Empleados y Configuración (solo ADMIN), Marcas, Subcategorías, Códigos y Contenido del sitio. */
+  /** Secciones del panel: Clientes, Empleados y Configuración (solo ADMIN), Marcas, Subcategorías, Códigos, Combos y Contenido del sitio. */
   public readonly modelosAdmin = {
     clientes: new ClientesAdminModel(new ClientesAdminHttpService(this.http)),
     empleados: new EmpleadosAdminModel(new EmpleadosAdminHttpService(this.http)),
     marcas: new MarcasAdminModel(new MarcasAdminHttpService(this.http)),
     subcategorias: new SubcategoriasAdminModel(new SubcategoriasAdminHttpService(this.http)),
     codigos: new CodigosDescuentoModel(new CodigosDescuentoHttpService(this.http)),
+    combos: new CombosAdminModel(new CombosAdminHttpService(this.http)),
     contenido: new ContenidoAdminModel(new ContenidoAdminHttpService(this.http)),
     cuentasBancarias: new CuentasBancariasModel(new CuentasBancariasHttpService(this.http)),
   } as const

@@ -18,6 +18,7 @@ import type { RespuestaValidacionComprobanteDTO } from '../aplicacion/dto/Respue
 import type { ActualizarCantidadPeticionDTO } from '../aplicacion/dto/ActualizarCantidadPeticionDTO'
 import type { AplicarCodigoPeticionDTO } from '../aplicacion/dto/AplicarCodigoPeticionDTO'
 import type { AgregarAlCarritoPeticionDTO } from '../aplicacion/dto/AgregarAlCarritoPeticionDTO'
+import type { ComboCarritoPeticionDTO } from '../aplicacion/dto/ComboCarritoPeticionDTO'
 
 export class GestionarVentaHttpGateway implements IGestionarVentaGateway {
   private readonly http: HttpClient
@@ -101,6 +102,16 @@ export class GestionarVentaHttpGateway implements IGestionarVentaGateway {
   /** gestionarVentaAplicarCodigoDescuento (Alt2) */
   aplicarCodigoDescuento(dto: AplicarCodigoPeticionDTO): Promise<PedidoVentaDTO> {
     return this.http.post<PedidoVentaDTO>(endpoints.ventas.codigoDescuento(), dto)
+  }
+
+  /** Combos: agrega combos al carrito. */
+  agregarComboAlCarrito(dto: ComboCarritoPeticionDTO): Promise<PedidoVentaDTO> {
+    return this.http.post<PedidoVentaDTO>(endpoints.ventas.combos(), dto)
+  }
+
+  /** Combos: cambia cuántos combos hay (0 lo quita). */
+  actualizarCantidadCombo(dto: ComboCarritoPeticionDTO): Promise<PedidoVentaDTO> {
+    return this.http.patch<PedidoVentaDTO>(endpoints.ventas.cantidadCombo(), dto)
   }
 
   /** S6 · Mis pedidos */

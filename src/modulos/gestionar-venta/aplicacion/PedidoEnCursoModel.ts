@@ -12,7 +12,7 @@
 import { ModeloObservable } from '@compartido/modelo/ModeloObservable'
 import type { ErrorTs } from '@compartido/tipos/ErrorTs'
 import type { IGestionarVentaGateway } from '../dominio/puertos/IGestionarVentaGateway'
-import type { CarritoTs } from '../dominio/CarritoTs'
+import type { CarritoTs, LineaCarritoTs } from '../dominio/CarritoTs'
 import type { InformacionPedidoTs } from '../dominio/InformacionPedidoTs'
 import type { MetodoPagoTs } from '../dominio/MetodoPagoTs'
 import type { DatosEntregaTs } from '../dominio/DatosEntregaTs'
@@ -134,6 +134,40 @@ export class PedidoEnCursoModel extends ModeloObservable<EstadoPedidoEnCurso> {
       return null
     }
   }
+
+  /**
+   * Combos: agrega combos desde su detalle. Como agregarAlCarrito, el error se relanza para que lo
+   * muestre la página del combo (401 pide sesión, 400 sin stock o ya no está a la venta).
+   */
+  public agregarComboAlCarrito = async (comboId: number, cantidad: number): Promise<CarritoTs> => {
+    const dto = await this.gateway.agregarComboAlCarrito({ comboId, cantidad })
+    return this.aplicarPedido(dto, { error: null })
+  }
+
+  /** Combos: cambia cuántos combos hay en el carrito; 0 lo quita. */
+  public actualizarCantidadCombo = async (comboId: number, cantidad: number): Promise<CarritoTs | null> => {
+    if (!Number.isInteger(cantidad) || cantidad < 0) {
+      this.actualizar({ error: { mensaje: 'La cantidad debe ser un número entero de combos.', tipo: 'validacion' } })
+      return null
+    }
+    this.actualizar({ actualizando: true, error: null })
+    try {
+      const dto = await this.gateway.actualizarCantidadCombo({ comboId, cantidad })
+      return this.aplicarPedido(dto, { actualizando: false })
+    } catch (error) {
+      this.actualizar({
+        actualizando: false,
+        error: PedidoVentaMapper.convertirErrorAErrorTs(error, 'No pudimos actualizar el combo. Inténtalo de nuevo.'),
+      })
+      return null
+    }
+  }
+
+  /** Quita la línea del carrito: un producto (cantidad 0 de su variante) o un combo. */
+  public quitarLinea = (linea: LineaCarritoTs): Promise<CarritoTs | null> =>
+    linea.combo
+      ? this.actualizarCantidadCombo(linea.combo.comboId ?? 0, 0)
+      : this.actualizarCantidad(linea.varianteProductoId ?? 0, 0)
 
   /** Alt2, mensaje 3. Si el código no es válido (A11) el carrito no cambia y se marca el campo. */
   public aplicarCodigoDescuento = async (codigo: string): Promise<CarritoTs | null> => {

@@ -9,7 +9,7 @@ import type { RolTs } from '@compartido/sesion'
 export const RUTA_PANEL = '/admin'
 
 export type ClaveSeccion =
-  | 'inicio' | 'pedidos' | 'catalogo' | 'marcas' | 'subcategorias' | 'inventario' | 'codigos'
+  | 'inicio' | 'pedidos' | 'catalogo' | 'marcas' | 'subcategorias' | 'inventario' | 'codigos' | 'combos'
   | 'clientes' | 'contenido' | 'empleados' | 'reportes' | 'configuracion'
 
 export interface SeccionPanel {
@@ -42,6 +42,8 @@ export const SECCIONES_PANEL: readonly SeccionPanel[] = [
     incluira: ['Existencias por color y talla', 'Entradas y ajustes de stock con motivo', 'Alertas de stock bajo'] },
   { clave: 'codigos', etiqueta: 'Códigos de descuento', ruta: `${RUTA_PANEL}/codigos-descuento`, icono: 'percent', disponible: true, roles: PERSONAL,
     descripcion: 'Códigos que el cliente canjea en el carrito.' },
+  { clave: 'combos', etiqueta: 'Combos', ruta: `${RUTA_PANEL}/combos`, icono: 'gift', disponible: true, roles: PERSONAL,
+    descripcion: 'Varios productos a un precio especial que el cliente agrega al carrito.' },
   { clave: 'clientes', etiqueta: 'Clientes', ruta: `${RUTA_PANEL}/clientes`, icono: 'users', disponible: true, roles: PERSONAL,
     descripcion: 'Quién compra y con qué tipo de precio.' },
   { clave: 'contenido', etiqueta: 'Contenido del sitio', ruta: `${RUTA_PANEL}/contenido`, icono: 'layout', disponible: true, roles: PERSONAL,

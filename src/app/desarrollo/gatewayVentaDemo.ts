@@ -152,6 +152,10 @@ export function crearGatewayVentaDemo(retardoMs = 350): IGestionarVentaGateway {
       return pedido()
     },
 
+    async agregarComboAlCarrito() { await esperar(retardoMs); throw new Error('Los combos no están en la demo.') },
+
+    async actualizarCantidadCombo() { await esperar(retardoMs); throw new Error('Los combos no están en la demo.') },
+
     async aplicarCodigoDescuento({ codigo }) {
       await esperar(retardoMs)
       const regla = CODIGOS[codigo]

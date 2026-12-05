@@ -108,9 +108,9 @@ export function validarMotivo(motivo: string): boolean {
   return motivo.trim() !== ''
 }
 
-/** Total de piezas del pedido (las que se descuentan del inventario al aprobar el pago) */
+/** Total de piezas del pedido (las que se descuentan del inventario al aprobar el pago); un combo cuenta sus piezas. */
 export function contarPiezas(lineas: readonly LineaPedidoTs[]): number {
-  return lineas.reduce((total, linea) => total + linea.cantidad, 0)
+  return lineas.reduce((total, linea) => total + (linea.piezas ? linea.piezas.reduce((suma, p) => suma + p.cantidad, 0) : linea.cantidad), 0)
 }
 
 export function estaVencido(fechaLimite: Date | null, ahora: Date = new Date()): boolean {

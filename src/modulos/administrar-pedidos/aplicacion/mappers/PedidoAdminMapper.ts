@@ -152,6 +152,9 @@ function aLineaTs(dto: LineaPedidoDTO): LineaPedidoTs {
     cantidad: dto.cantidad,
     precioUnitario: dto.precio_unitario,
     subtotal: dto.subtotal,
+    piezas: dto.piezas && dto.piezas.length > 0
+      ? dto.piezas.map((p) => ({ producto: p.producto, talla: p.talla, cantidad: p.cantidad }))
+      : null,
   }
 }
 

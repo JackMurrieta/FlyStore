@@ -20,6 +20,12 @@ export const piezas = (n: number, corto = false): string =>
 
 export const productos = (n: number): string => `${n} ${n === 1 ? 'producto' : 'productos'}`
 
+export const combos = (n: number): string => `${n} ${n === 1 ? 'combo' : 'combos'}`
+
+/** Piezas que aporta la línea al total: en un combo, todas sus piezas por cada combo. */
+export const piezasDeLinea = (linea: { readonly cantidad: number; readonly combo: { readonly piezas: readonly { readonly cantidadTotal: number }[] } | null }): number =>
+  linea.combo ? linea.combo.piezas.reduce((suma, pieza) => suma + pieza.cantidadTotal, 0) : linea.cantidad
+
 /** «Ahorro por Mayoreo»; con productos en esquemas distintos («Mixto»), «Ahorro por volumen». */
 export const etiquetaAhorro = (etiquetaEsquema: string): string =>
   etiquetaEsquema === 'Mixto' ? 'Ahorro por volumen' : `Ahorro por ${etiquetaEsquema}`

@@ -38,7 +38,10 @@ const ProximamenteView = lazy(() => import('@modulos/administrar-tienda').then(m
 const ClientesAdminVista = lazy(() => import('@modulos/administrar-clientes').then(m => ({ default: m.ClientesAdminVista })))
 const EmpleadosAdminVista = lazy(() => import('@modulos/administrar-empleados').then(m => ({ default: m.EmpleadosAdminVista })))
 const MarcasAdminVista = lazy(() => import('@modulos/administrar-marcas').then(m => ({ default: m.MarcasAdminVista })))
+const CombosVista = lazy(() => import('@modulos/combos').then(m => ({ default: m.CombosVista })))
+const DetalleComboVista = lazy(() => import('@modulos/combos').then(m => ({ default: m.DetalleComboVista })))
 const SubcategoriasAdminVista = lazy(() => import('@modulos/administrar-subcategorias').then(m => ({ default: m.SubcategoriasAdminVista })))
+const CombosAdminVista = lazy(() => import('@modulos/administrar-combos').then(m => ({ default: m.CombosAdminVista })))
 const ConfiguracionVista = lazy(() => import('@modulos/configuracion-tienda').then(m => ({ default: m.ConfiguracionVista })))
 const CodigosDescuentoVista = lazy(() => import('@modulos/administrar-descuentos').then(m => ({ default: m.CodigosDescuentoVista })))
 const ContenidoAdminVista = lazy(() => import('@modulos/administrar-contenido').then(m => ({ default: m.ContenidoAdminVista })))
@@ -74,6 +77,8 @@ export function Rutas() {
         <Route path="/categoria/:linea/productos" element={<CatalogoTienda modelos={contenedor.modelosCatalogo} vista="catalogo" />} />
         <Route path="/buscar" element={<CatalogoTienda modelos={contenedor.modelosCatalogo} vista="busqueda" />} />
         <Route path="/producto/:id" element={<CatalogoTienda modelos={contenedor.modelosCatalogo} vista="detalle" />} />
+        <Route path="/combos" element={<CombosVista />} />
+        <Route path="/combos/:id" element={<DetalleComboVista />} />
         <Route path="/catalogo" element={<Navigate to="/categoria/caps" replace />} />
         <Route path="/productos" element={<Navigate to="/categoria/caps" replace />} />
 
@@ -120,7 +125,7 @@ export function Rutas() {
         <Route path="/terminos" element={<TerminosVista />} />
         <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentesVista />} />
 
-        {/* Panel «Administrar tienda» (solo personal): pedidos, catálogo, marcas, subcategorías, códigos, clientes, contenido, empleados, configuración y secciones «Pronto» */}
+        {/* Panel «Administrar tienda» (solo personal): pedidos, catálogo, marcas, subcategorías, códigos, combos, clientes, contenido, empleados, configuración y secciones «Pronto» */}
         <Route
           path="/admin"
           element={
@@ -141,6 +146,7 @@ export function Rutas() {
           <Route path="marcas" element={<MarcasAdminVista />} />
           <Route path="subcategorias" element={<SubcategoriasAdminVista />} />
           <Route path="codigos-descuento" element={<CodigosDescuentoVista />} />
+          <Route path="combos" element={<CombosAdminVista />} />
           <Route path="clientes" element={<ClientesAdminVista />} />
           <Route path="contenido" element={<ContenidoAdminVista />} />
           <Route path="empleados" element={<EmpleadosAdminVista />} />

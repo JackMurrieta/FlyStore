@@ -132,6 +132,14 @@ describe('ReglasPedido · cancelación y plazos', () => {
     expect(contarPiezas([{ ...linea, cantidad: 6 }, { ...linea, cantidad: 3 }, { ...linea, cantidad: 2 }])).toBe(11)
   })
 
+  it('un combo cuenta las piezas que incluye, no los combos', () => {
+    const combo = {
+      producto: 'Combo: Kit', talla: null, cantidad: 2, precioUnitario: 650, subtotal: 1300,
+      piezas: [{ producto: 'Gorra · Rojo', talla: null, cantidad: 4 }, { producto: 'Sudadera · Negro', talla: 'M', cantidad: 2 }],
+    }
+    expect(contarPiezas([combo, { producto: 'Gorra', talla: null, cantidad: 1, precioUnitario: 150, subtotal: 150 }])).toBe(7)
+  })
+
   it('detecta el apartado vencido', () => {
     const ahora = new Date('2026-11-09T12:00:00Z')
     expect(estaVencido(new Date('2026-11-09T11:59:00Z'), ahora)).toBe(true)

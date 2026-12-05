@@ -40,6 +40,9 @@ export const CATEGORIAS = [
 
 export type CategoriaTienda = (typeof CATEGORIAS)[number]
 
+/** Página de combos de la tienda (enlace del menú junto a las líneas). */
+export const RUTA_COMBOS = '/combos'
+
 /** Datos de presentación de una línea por su ruta (caps, essence…); undefined si no es una de las cuatro. */
 export function categoriaPorClave(clave: string | null | undefined): CategoriaTienda | undefined {
   const buscada = (clave ?? '').trim().toLowerCase()

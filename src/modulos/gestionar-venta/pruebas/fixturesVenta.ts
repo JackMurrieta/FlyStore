@@ -59,6 +59,8 @@ export function gatewayFalso(): IGestionarVentaGateway {
     generarComprobantePedidoVenta: vi.fn().mockImplementation(async (folio: string) => pedidoRegistrado(folio, 'PAGO_EN_REVISION')),
     agregarAlCarrito: vi.fn().mockResolvedValue(pedidoFigma()),
     actualizarCantidad: vi.fn().mockResolvedValue(pedidoFigma()),
+    agregarComboAlCarrito: vi.fn().mockResolvedValue(pedidoFigma()),
+    actualizarCantidadCombo: vi.fn().mockResolvedValue(pedidoFigma()),
     aplicarCodigoDescuento: vi.fn().mockResolvedValue(pedidoFigma(true)),
     listarPedidosVenta: vi.fn().mockResolvedValue([
       pedidoRegistrado('FLY-000131', 'PENDIENTE_COMPROBANTE', { fechaLimitePago: '2026-10-25T12:37:00-07:00' }),

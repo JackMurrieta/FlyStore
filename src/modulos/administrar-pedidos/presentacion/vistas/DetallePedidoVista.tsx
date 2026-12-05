@@ -221,7 +221,18 @@ export default function DetallePedidoVista() {
                   <tbody>
                     {detalle.lineas.map((linea, indice) => (
                       <tr key={`${linea.producto}-${indice}`}>
-                        <td>{linea.producto}</td>
+                        <td>
+                          {linea.producto}
+                          {linea.piezas && (
+                            <ul className={styles.piezasCombo} aria-label={`Incluye ${linea.producto}`}>
+                              {linea.piezas.map((pieza, i) => (
+                                <li key={`${pieza.producto}-${i}`}>
+                                  {pieza.cantidad}× {pieza.producto}{pieza.talla ? ` · ${pieza.talla}` : ''}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </td>
                         <td>{linea.talla ?? '—'}</td>
                         <td>{linea.cantidad}</td>
                         <td>{formatearMoneda(linea.precioUnitario)}</td>

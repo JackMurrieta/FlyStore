@@ -191,3 +191,4 @@
   .recibo * { animation: none !important; }
   .encabezado, .pago, .foto, .pastilla { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.piezasCombo { display: block; margin-top: 2px; font-size: 11px; line-height: 15px; font-weight: 400; color: #6e6e76; }
